@@ -1,5 +1,7 @@
 # Mechanics analysis equation visualisation
 
+Some of my peers were struggling to visualise how these equations work in real life, and how they work. I thought these would help.
+
 Interactive pages that show what the symbols in a mechanics formula mean. Each page takes one formula from a worked exercise: drag one slider, the drawing changes, and every number on the page follows.
 
 Live site: https://concept-explorers.vercel.app
