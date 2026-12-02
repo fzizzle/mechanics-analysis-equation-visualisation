@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallel Axis Explorer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  html { color-scheme: light dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+
+  :root {
+    --bg: #f5f5f7;
+    --panel: #ffffff;
+    --panel-sub: #f8f9fb;
+    --fg: #1d1d1f;
+    --soft: #636672;
+    --line: #e2e5ec;
+    --line-strong: #c7ccd8;
+    --or: #c25912;
+    --or-soft: rgba(194, 89, 18, 0.11);
+    --gr: #1b7f56;
+    --gr-soft: rgba(27, 127, 86, 0.11);
+    --bl: #0066cc;
+    --bl-soft: rgba(0, 102, 204, 0.10);
+    --bl-fill: rgba(0, 102, 204, 0.13);
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045);
+    --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    --display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    --text: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+
+    /* 3D material tokens (light) */
+    --pipe-hi: #d6dbe5;
+    --pipe-mid: #aeb5c4;
+    --pipe-lo: #7c8496;
+    --pipe-cut-h: #c6ccd7;
+    --pipe-cut-v: #b4bbc9;
+    --pipe-front: #bec5d2;
+    --pipe-edge: #5d6475;
+
+    --fl-front: #e7ebf2;
+    --fl-cut-h: #dee4ee;
+    --fl-cut-v: #cfd7e5;
+    --fl-cav-hi: #cad2e0;
+    --fl-cav-lo: #a1abbd;
+    --fl-edge: #8d97aa;
+
+    --or-hi: #fac590;
+    --or-mid: #e68a3e;
+    --or-lo: #c4641b;
+    --or-edge: #8e420b;
+
+    --bl-hi: #8ec1ff;
+    --bl-mid: #3c84f0;
+    --bl-lo: #1d57be;
+    --bl-edge: #154194;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1116;
+      --panel: #171a22;
+      --panel-sub: #1d212b;
+      --fg: #f1f3f8;
+      --soft: #9aa2b4;
+      --line: #2a2f3d;
+      --line-strong: #3d4457;
+      --or: #f29a52;
+      --or-soft: rgba(242, 154, 82, 0.16);
+      --gr: #4ac992;
+      --gr-soft: rgba(74, 201, 146, 0.15);
+      --bl: #5da6ff;
+      --bl-soft: rgba(93, 166, 255, 0.15);
+      --bl-fill: rgba(93, 166, 255, 0.17);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.30);
+      --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      color-scheme: dark;
+
+      /* 3D material tokens (dark) */
+      --pipe-hi: #6d768a;
+      --pipe-mid: #4e5668;
+      --pipe-lo: #323846;
+      --pipe-cut-h: #5b6477;
+      --pipe-cut-v: #4a5264;
+      --pipe-front: #565f72;
+      --pipe-edge: #242934;
+
+      --fl-front: #313847;
+      --fl-cut-h: #2b3240;
+      --fl-cut-v: #242a36;
+      --fl-cav-hi: #1f2531;
+      --fl-cav-lo: #141822;
+      --fl-edge: #535d73;
+
+      --or-hi: #f8bc83;
+      --or-mid: #df7d35;
+      --or-lo: #b25614;
+      --or-edge: #7c3807;
+
+      --bl-hi: #7db8ff;
+      --bl-mid: #3a80e6;
+      --bl-lo: #1d4fa8;
+      --bl-edge: #123476;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0f1116;
+    --panel: #171a22;
+    --panel-sub: #1d212b;
+    --fg: #f1f3f8;
+    --soft: #9aa2b4;
+    --line: #2a2f3d;
+    --line-strong: #3d4457;
+    --or: #f29a52;
+    --or-soft: rgba(242, 154, 82, 0.16);
+    --gr: #4ac992;
+    --gr-soft: rgba(74, 201, 146, 0.15);
+    --bl: #5da6ff;
+    --bl-soft: rgba(93, 166, 255, 0.15);
+    --bl-fill: rgba(93, 166, 255, 0.17);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.30);
+    --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color-scheme: dark;
+
+    --pipe-hi: #6d768a;
+    --pipe-mid: #4e5668;
+    --pipe-lo: #323846;
+    --pipe-cut-h: #5b6477;
+    --pipe-cut-v: #4a5264;
+    --pipe-front: #565f72;
+    --pipe-edge: #242934;
+
+    --fl-front: #313847;
+    --fl-cut-h: #2b3240;
+    --fl-cut-v: #242a36;
+    --fl-cav-hi: #1f2531;
+    --fl-cav-lo: #141822;
+    --fl-edge: #535d73;
+
+    --or-hi: #f8bc83;
+    --or-mid: #df7d35;
+    --or-lo: #b25614;
+    --or-edge: #7c3807;
+
+    --bl-hi: #7db8ff;
+    --bl-mid: #3a80e6;
+    --bl-lo: #1d4fa8;
+    --bl-edge: #123476;
+  }
+
+  :root {
+    --ink: var(--fg);
+    --muted: var(--soft);
+    --orange: var(--or);
+    --blue: var(--bl);
+    --green: var(--gr);
+    --edge: var(--pipe-edge);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 var(--text);
+    overflow-x: hidden;
+  }
+
+  main {
+    max-width: 900px;
+    margin: auto;
+    padding: clamp(16px, 3vw, 30px);
+  }
+
+  h1, h2, h3, p { margin: 0; }
+  sup, sub { line-height: 0; font-size: 0.68em; }
+
+  h1 {
+    font: 700 31px/1.14 var(--display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p, small { color: var(--muted); }
+  header p { margin: 7px 0 15px; }
+
+  .o { color: var(--orange); }
+  .b { color: var(--blue); }
+  .g { color: var(--green); }
+
+  .form {
+    display: flex;
+    gap: 12px 28px;
+    flex-wrap: wrap;
+    font: 600 20px var(--display);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .defs { margin: 16px 0; }
+  .defs article { padding-left: 12px; border-left: 3px solid currentColor; min-width: 0; }
+  .defs h2, h3 { font-family: var(--display); font-size: 15px; }
+  .defs p, .caption, .note, footer { font-size: 13px; }
+  .defs p { margin: 2px 0 4px; }
+
+  .big {
+    font: 700 28px/1.2 var(--display);
+    letter-spacing: -0.015em;
+  }
+  .big.big-d {
+    font-size: 22px;
+    line-height: 1.52;
+  }
+  .big small { font-size: 13px; font-weight: 500; letter-spacing: 0; }
+
+  .nums, table, output { font-variant-numeric: tabular-nums; }
+
+  .vectors {
+    margin: 0 0 17px;
+    font-size: 13px;
+    color: var(--soft);
+  }
+
+  .card, .controls, .work {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 17px;
+    min-width: 0;
+    box-shadow: var(--shadow);
+  }
+
+  .card h2, .work h2 {
+    font-family: var(--display);
+    font-size: 15.5px;
+    letter-spacing: -0.02em;
+  }
+
+  .idx {
+    display: inline-grid;
+    place-items: center;
+    background: var(--fg);
+    color: var(--bg);
+    border: 0;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-family: var(--display);
+    font-size: 12px;
+    margin-right: 8px;
+  }
+
+  .diagram {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-block: 8px;
+  }
+
+  .caption { min-height: 2.9em; }
+
+  .controls { margin: 14px 0; }
+
+  .controltitle {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--display);
+  }
+
+  .controltitle output {
+    font: 700 22px var(--display);
+    color: var(--ink);
+  }
+
+  .range {
+    position: relative;
+    height: 34px;
+    display: grid;
+    align-items: center;
+    margin: 2px 0;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--bl) 0%,
+      var(--bl) var(--pct, 52.73%),
+      var(--line) var(--pct, 52.73%),
+      var(--line) 100%
+    );
+    outline: none;
+    cursor: pointer;
+    margin: 0;
+    display: block;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--bl);
+    box-shadow: var(--thumb-shadow);
+    cursor: grab;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  }
+
+  input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.09); }
+  input[type=range]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.13); }
+
+  input[type=range]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--bl);
+    box-shadow: var(--thumb-shadow);
+    cursor: grab;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  input[type=range]:focus-visible {
+    outline: 2px solid var(--bl);
+    outline-offset: 6px;
+    border-radius: 999px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .presets button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel-sub);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .presets button:hover { border-color: var(--bl); background: var(--panel); }
+  .presets button:active { transform: scale(0.97); }
+  .presets button:focus-visible { outline: 2px solid var(--bl); outline-offset: 2px; }
+  .presets button[aria-pressed=true] {
+    background: var(--bl-soft);
+    border-color: var(--bl);
+    color: var(--bl);
+    font-weight: 600;
+  }
+
+  .work { margin-bottom: 14px; }
+  .work h2 { margin-bottom: 8px; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+
+  td, th {
+    text-align: right;
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th:first-child, td:first-child { text-align: left; padding-left: 2px; }
+  th:last-child, td:last-child { padding-right: 2px; }
+  thead th { font-weight: 600; font-size: 12.5px; color: var(--soft); }
+  thead th.o { color: var(--orange); }
+  thead th.b { color: var(--blue); }
+  tbody th { font-weight: 600; color: var(--ink); }
+  tfoot td, tfoot th { border-bottom: 0; border-top: 1.5px solid var(--fg); font-weight: 650; padding-top: 7px; }
+  .dim { color: var(--soft); }
+  .note { margin-top: 9px; }
+
+  .plot { align-items: center; }
+  .plot svg { width: 100%; height: auto; max-height: 230px; display: block; }
+  .plot output { display: block; font: 700 22px var(--display); margin: 8px 0 6px; color: var(--ink); }
+  .plot .caption { min-height: 0; }
+
+  footer { color: var(--muted); margin: 14px 2px 0; }
+
+  svg text {
+    font: 600 11.5px var(--text);
+    paint-order: stroke;
+    stroke: var(--panel);
+    stroke-width: 3.4px;
+    stroke-linejoin: round;
+  }
+  svg text.sm { font: 500 10.5px var(--text); }
+  svg text.sym { font: 700 12px var(--display); }
+  svg path, svg polygon, svg line { stroke-linejoin: round; stroke-linecap: round; }
+
+  @media (max-width: 639px) {
+    h1 { font-size: 25px; }
+    .form { font-size: 17px; gap: 8px 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .defs { gap: 12px; }
+    .big { font-size: 25px; }
+    .big.big-d { font-size: 20px; line-height: 1.35; }
+    .caption { min-height: 0; }
+    .card, .controls, .work { padding: 14px; }
+    .plot svg { order: 2; }
+    table { font-size: 12.5px; }
+    thead th { font-size: 11.5px; }
+    td, th { padding: 5px 5px; }
+    .presets { gap: 6px; }
+    .presets button { padding: 5px 10px; font-size: 12.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    input[type=range]::-webkit-slider-thumb,
+    input[type=range]::-moz-range-thumb,
+    .presets button { transition: none; }
+  }
+</style>
+<style>
+  :root { --xn-bg: #f5f5f7; --xn-bar: rgba(245,245,247,.82); --xn-panel: #ffffff; --xn-fg: #1d1d1f; --xn-soft: #636672;
+    --xn-line: #e2e5ec; --xn-bl: #0066cc; --xn-bl-soft: rgba(0,102,204,.10);
+    --xn-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.045);
+    --xn-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    --xn-text: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --xn-bg: #0f1116; --xn-bar: rgba(15,17,22,.80);
+    --xn-panel: #171a22; --xn-fg: #f1f3f8; --xn-soft: #9aa2b4; --xn-line: #2a2f3d; --xn-bl: #5da6ff; --xn-bl-soft: rgba(93,166,255,.15);
+    --xn-shadow: 0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.30); } }
+  :root[data-theme="dark"] { --xn-bg: #0f1116; --xn-bar: rgba(15,17,22,.80); --xn-panel: #171a22; --xn-fg: #f1f3f8;
+    --xn-soft: #9aa2b4; --xn-line: #2a2f3d; --xn-bl: #5da6ff; --xn-bl-soft: rgba(93,166,255,.15);
+    --xn-shadow: 0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.30); }
+
+  .xnav { position: sticky; top: 0; z-index: 50; background: var(--xn-bar); border-bottom: 1px solid var(--xn-line);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); font-family: var(--xn-text); }
+  .xnav-in { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding-block: 9px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .xnav-where { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--xn-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xbtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--xn-line); background: var(--xn-panel); color: var(--xn-fg); font: 600 13px/1 var(--xn-text); text-decoration: none;
+    transition: border-color .2s ease, color .2s ease, transform .2s cubic-bezier(.2,.8,.2,1); }
+  .xbtn:hover { border-color: var(--xn-bl); color: var(--xn-bl); }
+  .xbtn:active { transform: scale(.97); }
+  .xbtn:focus-visible, .xfoot a:focus-visible { outline: 2px solid var(--xn-bl); outline-offset: 2px; }
+  .xbtn[aria-disabled="true"] { opacity: .38; pointer-events: none; }
+  .xbtn svg { width: 14px; height: 14px; flex: none; }
+  .xfoot { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 8px 44px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); font-family: var(--xn-text); }
+  .xfoot a { display: block; min-width: 0; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--xn-line); background: var(--xn-panel);
+    color: var(--xn-fg); text-decoration: none; box-shadow: var(--xn-shadow); transition: border-color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+  .xfoot a:hover { border-color: var(--xn-bl); transform: translateY(-1px); }
+  .xfoot a.next { text-align: right; grid-column: 2; }
+  .xfoot small { display: block; font-size: 12.5px; color: var(--xn-soft); margin-bottom: 3px; }
+  .xfoot b { display: block; font: 600 15.5px/1.3 var(--xn-display); text-wrap: balance; }
+  @media (max-width: 640px) { .xnav-where { display: none; } .xnav-in { justify-content: space-between; } .xnav-in .xsp { flex: 1; }
+    .xfoot { grid-template-columns: 1fr; } .xfoot a.next { grid-column: 1; } }
+  @media (prefers-reduced-motion: reduce) { .xbtn, .xfoot a { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="xnav" aria-label="Explorers"><div class="xnav-in"><a class="xbtn" href="./"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.3"/></svg>All explorers</a><span class="xnav-where">Building Stress Analysis, 2 of 6</span><span class="xsp"></span><a class="xbtn" href="girder-cut.html" title="What are T and M at a cut?"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Previous</a><a class="xbtn" href="bending-stress.html" title="What is y in σ = M·y / I?">Next<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a></div></nav>
+<main>
+  <header>
+    <h1>What is <span class="o">A</span>·<span class="b">d<sup>2</sup></span> in the parallel-axis theorem?</h1>
+    <p>Each part adds <span class="o">A</span>·<span class="b">d<sup>2</sup></span> to the bending inertia for sitting a distance <span class="b">d</span> from the axis; drag the axis depth <span class="g">y</span> to watch the shift terms grow as d<sup>2</sup>.</p>
+  </header>
+
+  <div class="form">
+    <span>I = Σ ( b h<sup>3</sup>/12 + <span class="o">A</span>·<span class="b">d<sup>2</sup></span> )</span>
+    <span><span class="b">d</span> = |y<sub>i</sub> − <span class="g">y</span>|</span>
+  </div>
+
+  <section class="grid defs">
+    <article class="o">
+      <h2>Part area · A</h2>
+      <p>Cross-section b × h of each rectangle, fixed as the axis moves.</p>
+      <div class="big nums"><span id="defA">10.30</span> <small>m<sup>2</sup></small></div>
+    </article>
+    <article class="b">
+      <h2>Centroid distance · d</h2>
+      <p>Vertical distance from the <span class="g">axis</span> to each part’s own centroid.</p>
+      <div class="big big-d nums"><span id="defD">1.352 · 0.327 · 0.949</span> <small>m</small></div>
+    </article>
+  </section>
+
+  <div class="vectors nums">
+    <div>Each part’s own inertia b h<sup>3</sup>/12 is fixed (Σ b h<sup>3</sup>/12 = <span id="ownLine">0.749</span> m<sup>4</sup>), while the <span class="g">green axis</span> sits at depth <span class="g">y</span> below the top fibre.</div>
+    <div>Together, the shift terms supply <span id="shiftLine">10.851</span> m<sup>4</sup> (<span id="pctLine">94</span> % of I = <span id="iLine">11.60</span> m<sup>4</sup>).</div>
+  </div>
+
+  <section class="grid">
+    <article class="card">
+      <h2><span class="idx">1</span>Where the axis is</h2>
+      <svg id="whole" class="diagram" viewBox="0 0 380 228" role="img" aria-label="Box-girder cross-section in cabinet projection with bending axis at depth y, part centroid dots, and vertical distances d1, d2, d3"></svg>
+      <p class="caption">The <span class="g">axis</span> cuts across the girder at depth y, and each <span class="b">d</span> measures from the axis to a part’s centroid dot; heights are drawn about 3× larger than widths so the d’s can be read.</p>
+    </article>
+    <article class="card">
+      <h2><span class="idx">2</span>Pull the parts apart</h2>
+      <svg id="split" class="diagram" viewBox="0 0 380 228" role="img" aria-label="Deck, webs, and bottom flange slid apart sideways from dashed outlines while keeping their heights and distances d true"></svg>
+      <p class="caption">Sliding the three <span class="o">areas</span> sideways leaves every height and <span class="b">d</span> unchanged; the dashed outline marks where the girder was.</p>
+    </article>
+  </section>
+
+  <section class="controls">
+    <div class="controltitle">
+      <label for="slider"><b>Axis depth</b> <span class="g">y</span></label>
+      <output id="depthOut" for="slider">1.476 m</output>
+    </div>
+    <div class="range">
+      <input id="slider" type="range" min="0" max="2.8" step="0.001" value="1.476" aria-label="Axis depth y below top fibre in metres">
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="Axis depth presets"></div>
+  </section>
+
+  <section class="work">
+    <h2>Sum each part’s inertia about the axis</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>b × h (m)</th>
+            <th class="o">A (m<sup>2</sup>)</th>
+            <th>y<sub>i</sub> (m)</th>
+            <th>b h<sup>3</sup>/12 (m<sup>4</sup>)</th>
+            <th class="b">d (m)</th>
+            <th>A·d<sup>2</sup> (m<sup>4</sup>)</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total (Σ)</th>
+            <td class="dim">—</td>
+            <td class="o" id="sumA">10.30</td>
+            <td class="dim">—</td>
+            <td id="sumOwn">0.749</td>
+            <td class="dim">—</td>
+            <td id="sumAd2">10.851</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="note">Each row takes area A = b × h, centroid depth y<sub>i</sub> below the top fibre, own inertia b h<sup>3</sup>/12, shift distance d = |y<sub>i</sub> − y| to the <span class="g">green axis</span>, and A·d<sup>2</sup>; summing the two m<sup>4</sup> columns gives I.</p>
+  </section>
+
+  <section class="card plot grid">
+    <svg id="curve" viewBox="0 0 288 210" role="img" aria-label="Second moment of area I plotted against axis depth y, showing constant own-inertia strip and parabolic shift-term share"></svg>
+    <div>
+      <h2>Inertia is smallest at the centroid</h2>
+      <output id="plotI"></output>
+      <p class="caption">Moving the <span class="g">axis</span> away from G adds S·(y − v)<sup>2</sup>, so the blue <span class="b">A·d<sup>2</sup></span> share climbs as a parabola above the constant grey own-inertia strip.</p>
+    </div>
+  </section>
+
+  <footer>BSA TD1 · Exercise 1b. Box girder 2.80 m deep: deck 13 × 0.25 m, two webs 0.5 × 1.80 m (3 m in from each deck edge), bottom flange 7 × 0.75 m. S = 10.30 m<sup>2</sup>, v = 15.208 / 10.30 = 1.476 m, I<sub>G</sub> = 11.60 m<sup>4</sup>.</footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+
+  // ---------- Section geometry & exact physics (BSA TD1 Exercise 1b)
+  const H = 2.80;
+  const PARTS = [
+    { id: 1, name: 'Deck',          short: 'deck',   dim: '13 × 0.25',      b: 13.0, h: 0.25, yc: 0.125 },
+    { id: 2, name: 'Webs',          short: 'webs',   dim: '2 × 0.5 × 1.80', b: 1.0,  h: 1.80, yc: 1.150 },
+    { id: 3, name: 'Bottom flange', short: 'flange', dim: '7 × 0.75',       b: 7.0,  h: 0.75, yc: 2.425 }
+  ].map(p => ({ ...p, A: p.b * p.h, I0: p.b * p.h * p.h * p.h / 12 }));
+
+  const S_TOT = PARTS.reduce((s, p) => s + p.A, 0);                        // 10.30 m^2
+  const V_CENTROID = PARTS.reduce((s, p) => s + p.A * p.yc, 0) / S_TOT;    // 15.2075 / 10.30 = 1.47645631... m
+  const SUM_I0 = PARTS.reduce((s, p) => s + p.I0, 0);                      // 0.74902083... m^4
+
+  // Single source of truth for every number on the page
+  function stateAt(yRaw) {
+    const y = Math.max(0, Math.min(H, yRaw));
+    const y4 = Math.round(y * 10000) / 10000; // 4-decimal axis depth matches course table convention for d
+    const rows = PARTS.map(p => {
+      const d = Math.abs(p.yc - y);
+      const dDisp = Math.abs(p.yc - y4);
+      const Ad2 = p.A * d * d;
+      return { ...p, d, dDisp, Ad2 };
+    });
+    const sumAd2 = rows.reduce((s, r) => s + r.Ad2, 0);
+    const I = SUM_I0 + sumAd2;
+    const shiftPct = Math.round((sumAd2 / I) * 100);
+    return { y, rows, S: S_TOT, V: V_CENTROID, sumI0: SUM_I0, sumAd2, I, shiftPct };
+  }
+
+  // Round half-up for positive numbers so 1.3515 -> 1.352, 0.3265 -> 0.327, 0.9485 -> 0.949
+  function fmtHalfUp(v, dec) {
+    const f = Math.pow(10, dec);
+    return (Math.floor(Math.abs(v) * f + 0.5 + 1e-9) / f).toFixed(dec);
+  }
+  const f1 = v => v.toFixed(1);
+  const pts = arr => arr.map(p => `${f1(p[0])},${f1(p[1])}`).join(' ');
+
+  // SVG DOM helpers
+  function el(parent, tag, attrs, text) {
+    const node = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) node.setAttribute(k, attrs[k]);
+    if (text != null) node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  }
+  function setA(node, attrs) {
+    for (const k in attrs) node.setAttribute(k, attrs[k]);
+  }
+  function subLabel(parent, x, y, main, sub, attrs) {
+    const t = el(parent, 'text', { x: f1(x), y: f1(y), ...attrs });
+    t.appendChild(document.createTextNode(main));
+    el(t, 'tspan', { dy: '3', 'font-size': '8.8' }, sub);
+    return t;
+  }
+
+  // Shared 3D material gradients (solid concrete body + orange front cross-section areas A)
+  function addMaterialDefs(svg, pfx) {
+    const defs = el(svg, 'defs');
+    const grads = [
+      ['front', [['0%', '--or-hi'], ['52%', '--or-mid'], ['100%', '--or-lo']]],
+      ['top',   [['0%', '--fl-front'], ['55%', '--pipe-hi'], ['100%', '--pipe-cut-h']]],
+      ['side',  [['0%', '--pipe-mid'], ['65%', '--pipe-lo'], ['100%', '--pipe-lo']]],
+      ['inner', [['0%', '--fl-cav-hi'], ['100%', '--fl-cav-lo']]]
+    ];
+    for (const [name, stops] of grads) {
+      const g = el(defs, 'linearGradient', { id: `${pfx}${name}`, x1: '0%', y1: '0%', x2: '95%', y2: '100%' });
+      for (const [off, tok] of stops) {
+        el(g, 'stop', { offset: off, style: `stop-color: var(${tok})` });
+      }
+    }
+  }
+
+  // Cabinet-projected rectangular prism: front face true in (x, y), depth receding up-right (+dz, -dz)
+  function drawBox(parent, P, x0, x1, y0, y1, pfx, opts = {}) {
+    const { showTop = true, showSide = true, innerSide = false, innerTop = false } = opts;
+    if (showSide) {
+      el(parent, 'polygon', {
+        points: pts([P(x1, y0, 0), P(x1, y1, 0), P(x1, y1, 1), P(x1, y0, 1)]),
+        fill: `url(#${pfx}${innerSide ? 'inner' : 'side'})`,
+        stroke: 'var(--pipe-edge)',
+        'stroke-width': 1.0
+      });
+    }
+    if (showTop) {
+      el(parent, 'polygon', {
+        points: pts([P(x0, y0, 0), P(x1, y0, 0), P(x1, y0, 1), P(x0, y0, 1)]),
+        fill: `url(#${pfx}${innerTop ? 'inner' : 'top'})`,
+        stroke: 'var(--pipe-edge)',
+        'stroke-width': 1.0
+      });
+    }
+    el(parent, 'polygon', {
+      points: pts([P(x0, y0, 0), P(x1, y0, 0), P(x1, y1, 0), P(x0, y1, 0)]),
+      fill: `url(#${pfx}front)`,
+      stroke: 'var(--or-edge)',
+      'stroke-width': 1.15
+    });
+  }
+
+  // Build one vertical blue d_k dimension assembly (line, ticks, zero-collapse dot, label)
+  function createDimD(parent, xLane, subText, anchor = 'middle') {
+    const g = el(parent, 'g');
+    const line = el(g, 'line', { x1: f1(xLane), x2: f1(xLane), stroke: 'var(--bl)', 'stroke-width': 2.0 });
+    const tickA = el(g, 'line', { x1: f1(xLane - 4), x2: f1(xLane + 4), stroke: 'var(--bl)', 'stroke-width': 1.6 });
+    const tickB = el(g, 'line', { x1: f1(xLane - 4), x2: f1(xLane + 4), stroke: 'var(--bl)', 'stroke-width': 1.6 });
+    const dot = el(g, 'circle', { cx: f1(xLane), r: 2.8, fill: 'var(--bl)', stroke: 'var(--panel)', 'stroke-width': 1.1, opacity: 0 });
+    const lbl = subLabel(g, xLane, 0, 'd', subText, {
+      fill: 'var(--bl)', class: 'sym', 'text-anchor': anchor, 'dominant-baseline': 'middle'
+    });
+    return { xLane, line, tickA, tickB, dot, lbl };
+  }
+
+  function updateDimD(dim, yAxisPx, yPartPx, fallbackDir) {
+    const dy = yPartPx - yAxisPx;
+    const absDy = Math.abs(dy);
+    const dir = absDy > 0.4 ? (dy > 0 ? 1 : -1) : fallbackDir;
+    if (absDy < 3.5) {
+      setA(dim.line, { y1: f1(yAxisPx), y2: f1(yPartPx), opacity: 0 });
+      setA(dim.tickA, { y1: f1(yAxisPx), y2: f1(yAxisPx), opacity: 0 });
+      setA(dim.tickB, { y1: f1(yPartPx), y2: f1(yPartPx), opacity: 0 });
+      setA(dim.dot, { cy: f1(yPartPx), opacity: 1 });
+    } else {
+      setA(dim.line, { y1: f1(yAxisPx), y2: f1(yPartPx), opacity: 1 });
+      setA(dim.tickA, { y1: f1(yAxisPx), y2: f1(yAxisPx), opacity: 1 });
+      setA(dim.tickB, { y1: f1(yPartPx), y2: f1(yPartPx), opacity: 1 });
+      setA(dim.dot, { cy: f1(yPartPx), opacity: 0 });
+    }
+    setA(dim.lbl, { y: f1(yPartPx + dir * 13) });
+  }
+
+  // =========================================================================
+  // Build Drawing 1: "Where the axis is"
+  // =========================================================================
+  const whole = $('whole');
+  addMaterialDefs(whole, 'w_');
+  const W_CX = 172, W_Y0 = 58, W_SX = 14.5, W_SY = 43.0, W_DZ = 13.0;
+  const P1 = (x, y, z = 0) => [W_CX + x * W_SX + z * W_DZ, W_Y0 + y * W_SY - z * W_DZ];
+
+  // Solid box girder painted back-to-front (floor & inner wall visible through hollow cell)
+  drawBox(whole, P1, -3.5, 3.5, 2.05, 2.80, 'w_', { showTop: true, showSide: true, innerTop: true });
+  drawBox(whole, P1, -3.5, -3.0, 0.25, 2.05, 'w_', { showTop: false, showSide: true, innerSide: true });
+  drawBox(whole, P1, 3.0, 3.5, 0.25, 2.05, 'w_', { showTop: false, showSide: true });
+  drawBox(whole, P1, -6.5, 6.5, 0.00, 0.25, 'w_', { showTop: true, showSide: true });
+
+  // Top-fibre witness line on left for depth y dimension
+  const topLeft = P1(-6.5, 0, 0);
+  const Y_LANE = 30;
+  el(whole, 'line', { x1: f1(topLeft[0] - 3), y1: f1(W_Y0), x2: f1(Y_LANE - 5), y2: f1(W_Y0), stroke: 'var(--soft)', 'stroke-width': 1.0, 'stroke-dasharray': '2.5 3' });
+
+  // Dashed witness lines from part centroids to dedicated right-hand d lanes
+  const W_LANES = [294, 320, 346];
+  const W_DOTS = [
+    [P1(4.8, PARTS[0].yc, 0)],
+    [P1(-3.25, PARTS[1].yc, 0), P1(3.25, PARTS[1].yc, 0)],
+    [P1(1.8, PARTS[2].yc, 0)]
+  ];
+  W_DOTS.forEach((ptsArr, i) => {
+    const rightDot = ptsArr[ptsArr.length - 1];
+    el(whole, 'line', {
+      x1: f1(rightDot[0] + 4), y1: f1(rightDot[1]),
+      x2: f1(W_LANES[i]), y2: f1(rightDot[1]),
+      stroke: 'var(--or-edge)', 'stroke-width': 1.0, 'stroke-dasharray': '2.5 3', opacity: 0.72
+    });
+  });
+
+  // Dynamic green bending axis (halo + crisp line + label on dedicated left lane)
+  const W1 = {};
+  W1.axisHalo = el(whole, 'line', { x1: 42, x2: 358, stroke: 'var(--panel)', 'stroke-width': 4.6, opacity: 0.85 });
+  W1.axisLine = el(whole, 'line', { x1: 42, x2: 358, stroke: 'var(--gr)', 'stroke-width': 2.2 });
+  W1.axisLbl = el(whole, 'text', { x: 44, fill: 'var(--gr)', class: 'sym', 'text-anchor': 'start', 'dominant-baseline': 'middle' }, 'axis');
+
+  // Part centroid dots drawn above the axis so they stay crisp when y passes through y_i
+  for (const ptsArr of W_DOTS) {
+    for (const pt of ptsArr) {
+      el(whole, 'circle', { cx: f1(pt[0]), cy: f1(pt[1]), r: 3.1, fill: '#ffffff', stroke: 'var(--or-edge)', 'stroke-width': 1.5 });
+    }
+  }
+
+  // Fixed section centroid G node inside the hollow cell (drawn above the axis line)
+  const gPt = P1(0, V_CENTROID, 0);
+  el(whole, 'circle', { cx: f1(gPt[0]), cy: f1(gPt[1]), r: 3.4, fill: 'var(--panel)', stroke: 'var(--gr)', 'stroke-width': 1.9 });
+  el(whole, 'circle', { cx: f1(gPt[0]), cy: f1(gPt[1]), r: 1.2, fill: 'var(--gr)' });
+  W1.gLbl = el(whole, 'text', { x: f1(gPt[0]), y: f1(gPt[1] + 13), fill: 'var(--gr)', class: 'sym', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, 'G');
+
+  // Dynamic left-side y depth dimension line
+  W1.yLine = el(whole, 'line', { x1: Y_LANE, x2: Y_LANE, y1: W_Y0, stroke: 'var(--fg)', 'stroke-width': 1.35 });
+  W1.yTickTop = el(whole, 'line', { x1: Y_LANE - 4, x2: Y_LANE + 4, y1: W_Y0, y2: W_Y0, stroke: 'var(--fg)', 'stroke-width': 1.35 });
+  W1.yTickBot = el(whole, 'line', { x1: Y_LANE - 4, x2: Y_LANE + 4, stroke: 'var(--fg)', 'stroke-width': 1.35 });
+  W1.yDot = el(whole, 'circle', { cx: Y_LANE, cy: W_Y0, r: 2.5, fill: 'var(--fg)', opacity: 0 });
+  W1.yLbl = el(whole, 'text', { x: Y_LANE - 8, fill: 'var(--fg)', class: 'sym', 'text-anchor': 'end', 'dominant-baseline': 'middle' }, 'y');
+
+  // Dynamic right-side d1, d2, d3 dimension lines
+  W1.dims = W_LANES.map((x, i) => createDimD(whole, x, String(i + 1)));
+
+  // =========================================================================
+  // Build Drawing 2: "Pull the parts apart"
+  // =========================================================================
+  const split = $('split');
+  addMaterialDefs(split, 's_');
+  const S_CX = 190, S_Y0 = 58, S_SX = 11.4, S_SY = 43.0, S_DZ = 10.0;
+  const P2 = (x, y, z = 0) => [S_CX + x * S_SX + z * S_DZ, S_Y0 + y * S_SY - z * S_DZ];
+
+  // Dashed ghost outline of intact box girder where the parts started
+  const S2 = {};
+  S2.ghost = el(split, 'g', { opacity: 0 });
+  function ghostRect(x0, x1, y0, y1) {
+    el(S2.ghost, 'polygon', {
+      points: pts([P2(x0, y0, 0), P2(x1, y0, 0), P2(x1, y1, 0), P2(x0, y1, 0)]),
+      fill: 'none', stroke: 'var(--line-strong)', 'stroke-width': 1.2, 'stroke-dasharray': '3.5 3'
+    });
+  }
+  ghostRect(-6.5, 6.5, 0.00, 0.25);
+  ghostRect(-3.5, -3.0, 0.25, 2.05);
+  ghostRect(3.0, 3.5, 0.25, 2.05);
+  ghostRect(-3.5, 3.5, 2.05, 2.80);
+
+  // Subtle horizontal slide trails connecting ghost to pulled-apart parts
+  S2.trails = el(split, 'g', { opacity: 0 });
+  const SLIDE_DX = [-68, 98, -106]; // Deck left, Webs right, Bottom flange left
+  S2.trailLines = [
+    el(S2.trails, 'line', { y1: f1(S_Y0 + 0.125 * S_SY), y2: f1(S_Y0 + 0.125 * S_SY), stroke: 'var(--soft)', 'stroke-width': 1.0, 'stroke-dasharray': '2.5 3.5' }),
+    el(S2.trails, 'line', { y1: f1(S_Y0 + 1.150 * S_SY), y2: f1(S_Y0 + 1.150 * S_SY), stroke: 'var(--soft)', 'stroke-width': 1.0, 'stroke-dasharray': '2.5 3.5' }),
+    el(S2.trails, 'line', { y1: f1(S_Y0 + 2.425 * S_SY), y2: f1(S_Y0 + 2.425 * S_SY), stroke: 'var(--soft)', 'stroke-width': 1.0, 'stroke-dasharray': '2.5 3.5' })
+  ];
+
+  // Three movable part groups (slid horizontally via transform="translate(dx,0)")
+  S2.partGroups = [el(split, 'g'), el(split, 'g'), el(split, 'g')];
+
+  // Part 1: Deck
+  drawBox(S2.partGroups[0], P2, -6.5, 6.5, 0.00, 0.25, 's_', { showTop: true, showSide: true });
+  const sDot1 = P2(4.5, PARTS[0].yc, 0);
+
+  // Part 2: Webs (both webs together)
+  drawBox(S2.partGroups[1], P2, -3.5, -3.0, 0.25, 2.05, 's_', { showTop: true, showSide: true });
+  drawBox(S2.partGroups[1], P2, 3.0, 3.5, 0.25, 2.05, 's_', { showTop: true, showSide: true });
+  const sDot2L = P2(-3.25, PARTS[1].yc, 0), sDot2R = P2(3.25, PARTS[1].yc, 0);
+
+  // Part 3: Bottom flange
+  drawBox(S2.partGroups[2], P2, -3.5, 3.5, 2.05, 2.80, 's_', { showTop: true, showSide: true });
+  const sDot3 = P2(-1.8, PARTS[2].yc, 0);
+
+  // Part labels (name + orange A_k) positioned cleanly beside each slid part
+  function partTag(parent, x, y, name, idx) {
+    const t = el(parent, 'text', { x: f1(x), y: f1(y), 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+    el(t, 'tspan', { fill: 'var(--soft)', class: 'sm' }, name + ' · ');
+    el(t, 'tspan', { fill: 'var(--or)', class: 'sym' }, 'A');
+    el(t, 'tspan', { fill: 'var(--or)', dy: '3', 'font-size': '8.8' }, String(idx));
+    return t;
+  }
+  S2.partTags = el(split, 'g', { opacity: 0 });
+  partTag(S2.partTags, 126, 36, 'deck', 1);
+  partTag(S2.partTags, 290, 42, 'webs', 2);
+  partTag(S2.partTags, 84, 198, 'flange', 3);
+
+  // Witness lines from each slid part's centroid dot to its own clear vertical d lane
+  const S_LANES = [220, 352, 22];
+  S2.witnessGroup = el(split, 'g', { opacity: 0 });
+  el(S2.witnessGroup, 'line', { x1: f1(sDot1[0] + SLIDE_DX[0] + 4), y1: f1(sDot1[1]), x2: f1(S_LANES[0]), y2: f1(sDot1[1]), stroke: 'var(--or-edge)', 'stroke-width': 1.0, 'stroke-dasharray': '2.5 3', opacity: 0.72 });
+  el(S2.witnessGroup, 'line', { x1: f1(sDot2R[0] + SLIDE_DX[1] + 4), y1: f1(sDot2R[1]), x2: f1(S_LANES[1]), y2: f1(sDot2R[1]), stroke: 'var(--or-edge)', 'stroke-width': 1.0, 'stroke-dasharray': '2.5 3', opacity: 0.72 });
+  el(S2.witnessGroup, 'line', { x1: f1(sDot3[0] + SLIDE_DX[2] - 4), y1: f1(sDot3[1]), x2: f1(S_LANES[2]), y2: f1(sDot3[1]), stroke: 'var(--or-edge)', 'stroke-width': 1.0, 'stroke-dasharray': '2.5 3', opacity: 0.72 });
+
+  // Green axis running across Drawing 2 at exact same height y
+  S2.axisHalo = el(split, 'line', { x1: 12, x2: 368, stroke: 'var(--panel)', 'stroke-width': 4.4, opacity: 0.85 });
+  S2.axisLine = el(split, 'line', { x1: 12, x2: 368, stroke: 'var(--gr)', 'stroke-width': 2.1 });
+
+  // Movable centroid dots drawn above the green axis so they stay crisp when y = y_i
+  S2.dotGroups = [el(split, 'g'), el(split, 'g'), el(split, 'g')];
+  el(S2.dotGroups[0], 'circle', { cx: f1(sDot1[0]), cy: f1(sDot1[1]), r: 2.9, fill: '#ffffff', stroke: 'var(--or-edge)', 'stroke-width': 1.45 });
+  el(S2.dotGroups[1], 'circle', { cx: f1(sDot2L[0]), cy: f1(sDot2L[1]), r: 2.9, fill: '#ffffff', stroke: 'var(--or-edge)', 'stroke-width': 1.45 });
+  el(S2.dotGroups[1], 'circle', { cx: f1(sDot2R[0]), cy: f1(sDot2R[1]), r: 2.9, fill: '#ffffff', stroke: 'var(--or-edge)', 'stroke-width': 1.45 });
+  el(S2.dotGroups[2], 'circle', { cx: f1(sDot3[0]), cy: f1(sDot3[1]), r: 2.9, fill: '#ffffff', stroke: 'var(--or-edge)', 'stroke-width': 1.45 });
+
+  // Dynamic d1, d2, d3 dimension lines in Drawing 2
+  S2.dimsGroup = el(split, 'g', { opacity: 0 });
+  S2.dims = S_LANES.map((x, i) => createDimD(S2.dimsGroup, x, String(i + 1)));
+
+  // =========================================================================
+  // Build Plot: I(y) parabola with constant own-inertia & shift shares
+  // =========================================================================
+  const curve = $('curve');
+  const PL = { x0: 42, x1: 268, y0: 168, y1: 24, iMax: 36 };
+  const pX = y => PL.x0 + (y / H) * (PL.x1 - PL.x0);
+  const pY = I => PL.y0 - (I / PL.iMax) * (PL.y0 - PL.y1);
+
+  const yOwnPx = pY(SUM_I0);
+  const xVPx = pX(V_CENTROID);
+  const yIGPx = pY(stateAt(V_CENTROID).I);
+
+  // Sample parabola points
+  const N_PTS = 96;
+  let curveD = '';
+  for (let i = 0; i <= N_PTS; i++) {
+    const yy = H * (i / N_PTS);
+    const st = stateAt(yy);
+    curveD += (i ? 'L' : 'M') + `${f1(pX(yy))} ${f1(pY(st.I))}`;
+  }
+
+  // Shaded shares: constant grey own-inertia strip at bottom, blue shift-term share above it
+  el(curve, 'rect', {
+    x: PL.x0, y: f1(yOwnPx), width: PL.x1 - PL.x0, height: f1(PL.y0 - yOwnPx),
+    fill: 'var(--pipe-mid)', opacity: 0.55
+  });
+  el(curve, 'path', {
+    d: `${curveD} L${PL.x1} ${f1(yOwnPx)} L${PL.x0} ${f1(yOwnPx)} Z`,
+    fill: 'var(--bl-fill)', stroke: 'none'
+  });
+  el(curve, 'line', { x1: PL.x0, y1: f1(yOwnPx), x2: PL.x1, y2: f1(yOwnPx), stroke: 'var(--soft)', 'stroke-width': 0.9 });
+
+  // Clean axes (no background grid)
+  el(curve, 'line', { x1: PL.x0, y1: PL.y1, x2: PL.x0, y2: PL.y0, stroke: 'var(--line-strong)', 'stroke-width': 1.2 });
+  el(curve, 'line', { x1: PL.x0, y1: PL.y0, x2: PL.x1, y2: PL.y0, stroke: 'var(--line-strong)', 'stroke-width': 1.2 });
+
+  // Centroid minimum reference line at y = v
+  el(curve, 'line', { x1: f1(xVPx), y1: f1(yIGPx), x2: f1(xVPx), y2: PL.y0, stroke: 'var(--gr)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.7 });
+
+  // Parabola curve
+  el(curve, 'path', { d: curveD, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.2 });
+
+  // Minimal axis labels & region names
+  const yTitle = el(curve, 'text', { x: PL.x0, y: 12, fill: 'var(--soft)', class: 'sm', 'text-anchor': 'start' });
+  yTitle.appendChild(document.createTextNode('I (m'));
+  el(yTitle, 'tspan', { dy: '-3.5', 'font-size': '8' }, '4');
+  el(yTitle, 'tspan', { dy: '3.5' }, ')');
+
+  el(curve, 'text', { x: PL.x0 - 6, y: f1(pY(35)), fill: 'var(--soft)', class: 'sm', 'text-anchor': 'end', 'dominant-baseline': 'middle' }, '35');
+  el(curve, 'text', { x: PL.x0 - 6, y: PL.y0, fill: 'var(--soft)', class: 'sm', 'text-anchor': 'end', 'dominant-baseline': 'middle' }, '0');
+
+  el(curve, 'text', { x: PL.x0, y: PL.y0 + 15, fill: 'var(--soft)', class: 'sm', 'text-anchor': 'middle' }, '0');
+  el(curve, 'text', { x: f1(xVPx), y: PL.y0 + 15, fill: 'var(--gr)', class: 'sym', 'text-anchor': 'middle' }, 'v');
+  el(curve, 'text', { x: PL.x1, y: PL.y0 + 15, fill: 'var(--soft)', class: 'sm', 'text-anchor': 'middle' }, '2.8');
+  el(curve, 'text', { x: (PL.x0 + PL.x1) / 2, y: PL.y0 + 32, fill: 'var(--soft)', class: 'sm', 'text-anchor': 'middle' }, 'Axis depth y (m)');
+
+  // Dynamic cursor guide behind region labels, dot on top
+  const PL_EL = {
+    guide: el(curve, 'line', { y2: PL.y0, stroke: 'var(--gr)', 'stroke-width': 1.4, 'stroke-dasharray': '3 3' })
+  };
+
+  // Direct region labels (clear of the green centroid line at v and always below the parabola)
+  const shiftLbl = el(curve, 'text', { x: f1(pX(2.14)), y: 138, fill: 'var(--bl)', class: 'sym', 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+  shiftLbl.appendChild(document.createTextNode('Σ A·d'));
+  el(shiftLbl, 'tspan', { dy: '-3.5', 'font-size': '8.5' }, '2');
+
+  const ownLbl = el(curve, 'text', { x: f1(pX(0.32)), y: 156, fill: 'var(--soft)', class: 'sm', 'text-anchor': 'start', 'dominant-baseline': 'middle' });
+  ownLbl.appendChild(document.createTextNode('Σ bh'));
+  el(ownLbl, 'tspan', { dy: '-3', 'font-size': '7.8' }, '3');
+  el(ownLbl, 'tspan', { dy: '3' }, '/12');
+
+  PL_EL.dot = el(curve, 'circle', { r: 4.8, fill: 'var(--gr)', stroke: 'var(--panel)', 'stroke-width': 2.0 });
+
+  // =========================================================================
+  // Build Table Rows & Presets
+  // =========================================================================
+  const rowsBody = $('rows');
+  const rowCells = PARTS.map(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<th scope="row">${p.name}</th>` +
+      `<td class="dim">${p.dim}</td>` +
+      `<td class="o">${p.A.toFixed(3)}</td>` +
+      `<td>${p.yc.toFixed(3)}</td>` +
+      `<td>${fmtHalfUp(p.I0, 3)}</td>` +
+      `<td class="b"></td>` +
+      `<td></td>`;
+    rowsBody.appendChild(tr);
+    return { dCell: tr.cells[5], ad2Cell: tr.cells[6] };
+  });
+
+  const PRESETS = [
+    { label: 'top fibre · 0 m',       y: 0.0 },
+    { label: 'mid-depth · 1.40 m',    y: 1.40 },
+    { label: 'centroid · 1.476 m',    y: V_CENTROID },
+    { label: 'soffit · 2.80 m',       y: H }
+  ];
+
+  const presetsEl = $('presets');
+  const presetBtns = PRESETS.map(pr => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = pr.label;
+    btn.dataset.y = String(pr.y);
+    btn.addEventListener('click', () => selectPreset(pr.y));
+    presetsEl.appendChild(btn);
+    return { btn, y: pr.y };
+  });
+
+  const DOM = {
+    slider: $('slider'),
+    depthOut: $('depthOut'),
+    defA: $('defA'),
+    defD: $('defD'),
+    ownLine: $('ownLine'),
+    shiftLine: $('shiftLine'),
+    pctLine: $('pctLine'),
+    iLine: $('iLine'),
+    sumA: $('sumA'),
+    sumOwn: $('sumOwn'),
+    sumAd2: $('sumAd2'),
+    plotI: $('plotI')
+  };
+
+  // =========================================================================
+  // Render frame from (yCur, spreadCur)
+  // =========================================================================
+  const FALLBACK_DIR = [-1, -1, 1];
+
+  function render(yVal, spread) {
+    const st = stateAt(yVal);
+    const yAxisPx1 = W_Y0 + st.y * W_SY;
+    const yAxisPx2 = S_Y0 + st.y * S_SY;
+
+    // 1. Update Drawing 1
+    const dyTop = yAxisPx1 - W_Y0;
+    setA(W1.axisHalo, { y1: f1(yAxisPx1), y2: f1(yAxisPx1) });
+    setA(W1.axisLine, { y1: f1(yAxisPx1), y2: f1(yAxisPx1) });
+    // Keep "axis" clear of the top-fibre witness line when y is just below 0
+    setA(W1.axisLbl,  { y: f1(dyTop > 1.5 && dyTop < 18 ? yAxisPx1 + 11 : yAxisPx1 - 9) });
+
+    // Flip G label above its node when the axis approaches from below
+    setA(W1.gLbl, { y: f1(yAxisPx1 > gPt[1] + 2 && yAxisPx1 < gPt[1] + 24 ? gPt[1] - 13 : gPt[1] + 13) });
+
+    // Left-hand y depth dimension line (collapses gracefully near y = 0)
+    if (dyTop < 3.5) {
+      setA(W1.yLine, { y2: f1(W_Y0), opacity: 0 });
+      setA(W1.yTickTop, { opacity: 0 });
+      setA(W1.yTickBot, { y1: f1(W_Y0), y2: f1(W_Y0), opacity: 0 });
+      setA(W1.yDot, { opacity: 1 });
+      setA(W1.yLbl, { y: f1(W_Y0) });
+    } else {
+      setA(W1.yLine, { y2: f1(yAxisPx1), opacity: 1 });
+      setA(W1.yTickTop, { opacity: 1 });
+      setA(W1.yTickBot, { y1: f1(yAxisPx1), y2: f1(yAxisPx1), opacity: 1 });
+      setA(W1.yDot, { opacity: 0 });
+      const yLblY = dyTop < 20 ? yAxisPx1 + 11 : W_Y0 + dyTop * 0.5;
+      setA(W1.yLbl, { y: f1(yLblY) });
+    }
+
+    st.rows.forEach((r, i) => {
+      updateDimD(W1.dims[i], yAxisPx1, W_Y0 + r.yc * W_SY, FALLBACK_DIR[i]);
+    });
+
+    // 2. Update Drawing 2 (opening sideways slide + live axis & d lines)
+    const ghostAlpha = Math.max(0, Math.min(1, (spread - 0.06) / 0.45));
+    const revealAlpha = Math.max(0, Math.min(1, (spread - 0.45) / 0.55));
+    setA(S2.ghost, { opacity: f1(ghostAlpha) });
+    setA(S2.trails, { opacity: f1(ghostAlpha * 0.72) });
+    setA(S2.partTags, { opacity: f1(revealAlpha) });
+    setA(S2.witnessGroup, { opacity: f1(revealAlpha) });
+    setA(S2.dimsGroup, { opacity: f1(revealAlpha) });
+
+    SLIDE_DX.forEach((dx, i) => {
+      const tx = `translate(${f1(dx * spread)}, 0)`;
+      S2.partGroups[i].setAttribute('transform', tx);
+      S2.dotGroups[i].setAttribute('transform', tx);
+    });
+    // Slide trails connect each ghost edge to the moved part edge
+    const gDeckL = P2(-6.5, 0.125, 0)[0], gWebR = P2(3.5, 1.15, 0)[0], gFlgL = P2(-3.5, 2.425, 0)[0];
+    setA(S2.trailLines[0], { x1: f1(gDeckL), x2: f1(gDeckL + SLIDE_DX[0] * spread) });
+    setA(S2.trailLines[1], { x1: f1(gWebR),  x2: f1(gWebR  + SLIDE_DX[1] * spread) });
+    setA(S2.trailLines[2], { x1: f1(gFlgL),  x2: f1(gFlgL  + SLIDE_DX[2] * spread) });
+
+    setA(S2.axisHalo, { y1: f1(yAxisPx2), y2: f1(yAxisPx2) });
+    setA(S2.axisLine, { y1: f1(yAxisPx2), y2: f1(yAxisPx2) });
+    st.rows.forEach((r, i) => {
+      updateDimD(S2.dims[i], yAxisPx2, S_Y0 + r.yc * S_SY, FALLBACK_DIR[i]);
+    });
+
+    // 3. Update Plot
+    const cx = pX(st.y), cy = pY(st.I);
+    setA(PL_EL.guide, { x1: f1(cx), x2: f1(cx), y1: f1(cy) });
+    setA(PL_EL.dot, { cx: f1(cx), cy: f1(cy) });
+
+    // 4. Update all live numbers from the same stateAt(yVal)
+    const dStrs = st.rows.map(r => fmtHalfUp(r.dDisp, 3));
+    DOM.depthOut.value = `${st.y.toFixed(3)} m`;
+    DOM.defA.textContent = st.S.toFixed(2);
+    DOM.defD.textContent = dStrs.join(' · ');
+    DOM.ownLine.textContent = fmtHalfUp(st.sumI0, 3);
+    DOM.shiftLine.textContent = fmtHalfUp(st.sumAd2, 3);
+    DOM.pctLine.textContent = String(st.shiftPct);
+    DOM.iLine.textContent = st.I.toFixed(2);
+    DOM.sumA.textContent = st.S.toFixed(2);
+    DOM.sumOwn.textContent = fmtHalfUp(st.sumI0, 3);
+    DOM.sumAd2.textContent = fmtHalfUp(st.sumAd2, 3);
+    DOM.plotI.innerHTML = `I = ${st.I.toFixed(2)} m<sup>4</sup>`;
+
+    st.rows.forEach((r, i) => {
+      rowCells[i].dCell.textContent = dStrs[i];
+      rowCells[i].ad2Cell.textContent = fmtHalfUp(r.Ad2, 3);
+    });
+
+    DOM.slider.style.setProperty('--pct', `${((st.y / H) * 100).toFixed(2)}%`);
+  }
+
+  // =========================================================================
+  // Damped Spring Motion Engine & URL Parameter Handling
+  // =========================================================================
+  const params = new URLSearchParams(window.location.search);
+  const themeParam = params.get('theme');
+  if (themeParam === 'dark' || themeParam === 'light') {
+    document.documentElement.dataset.theme = themeParam;
+  }
+
+  const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reducedMotion = mqReduce.matches;
+  mqReduce.addEventListener('change', e => {
+    reducedMotion = e.matches;
+    if (reducedMotion) snapAll();
+  });
+
+  function parseInitialY() {
+    const raw = params.get('y');
+    if (raw === null) return V_CENTROID;
+    if (raw === 'v' || raw === 'centroid') return V_CENTROID;
+    const n = parseFloat(raw);
+    return Number.isFinite(n) ? Math.max(0, Math.min(H, n)) : V_CENTROID;
+  }
+
+  const initialY = parseInitialY();
+  const instantStart = params.get('instant') === '1' || reducedMotion;
+
+  let yTarget = initialY;
+  let yCur = initialY;
+  let yVel = 0;
+  let isDragging = false;
+  let mode = 'preset';
+
+  // One opening moment: parts glide sideways apart on load
+  let spreadCur = instantStart ? 1.0 : 0.0;
+  const SPREAD_DELAY_MS = 140;
+  const SPREAD_DUR_MS = 860;
+  const spreadStartMs = performance.now();
+
+  let rafId = null;
+  let lastMs = null;
+
+  function updatePresetButtons(val) {
+    presetBtns.forEach(({ btn, y }) => {
+      btn.setAttribute('aria-pressed', Math.abs(y - val) < 1e-4 ? 'true' : 'false');
+    });
+    DOM.slider.setAttribute('aria-valuetext', `${val.toFixed(3)} metres`);
+  }
+
+  function easeOutQuint(t) { return 1 - Math.pow(1 - t, 5); }
+
+  function snapAll() {
+    yCur = yTarget;
+    yVel = 0;
+    spreadCur = 1.0;
+    DOM.slider.value = yCur.toFixed(3);
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    lastMs = null;
+    render(yCur, spreadCur);
+  }
+
+  function startLoop() {
+    if (rafId !== null) return;
+    lastMs = null;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function tick() {
+    const now = performance.now();
+    if (lastMs === null) lastMs = now;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastMs) / 1000));
+    lastMs = now;
+
+    let spreadDone = spreadCur >= 1.0;
+    if (!spreadDone) {
+      const elapsed = now - spreadStartMs - SPREAD_DELAY_MS;
+      if (elapsed <= 0) spreadCur = 0.0;
+      else if (elapsed >= SPREAD_DUR_MS) { spreadCur = 1.0; spreadDone = true; }
+      else spreadCur = easeOutQuint(elapsed / SPREAD_DUR_MS);
+    }
+
+    // Critically damped spring (sub-stepped for 60 fps+ frame-rate independence)
+    const stiffness = mode === 'drag' ? 380 : 195;
+    const damping = mode === 'drag' ? 38.5 : 28.0;
+    const steps = 4;
+    const h = dt / steps;
+    for (let s = 0; s < steps; s++) {
+      const a = -stiffness * (yCur - yTarget) - damping * yVel;
+      yVel += a * h;
+      yCur += yVel * h;
+    }
+    yCur = Math.max(0, Math.min(H, yCur));
+
+    const yDone = Math.abs(yCur - yTarget) < 1e-5 && Math.abs(yVel) < 1e-4;
+    if (yDone) { yCur = yTarget; yVel = 0; }
+
+    if (!isDragging && mode === 'preset') {
+      DOM.slider.value = yCur.toFixed(3);
+    }
+
+    render(yCur, spreadCur);
+
+    if (!yDone || !spreadDone) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = null;
+      lastMs = null;
+      if (!isDragging) DOM.slider.value = yTarget.toFixed(3);
+    }
+  }
+
+  function selectPreset(val) {
+    yTarget = val;
+    mode = 'preset';
+    isDragging = false;
+    updatePresetButtons(yTarget);
+    if (reducedMotion) snapAll();
+    else startLoop();
+  }
+
+  DOM.slider.addEventListener('pointerdown', () => { isDragging = true; });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+  window.addEventListener('pointercancel', () => { isDragging = false; });
+
+  DOM.slider.addEventListener('input', () => {
+    yTarget = parseFloat(DOM.slider.value);
+    mode = 'drag';
+    updatePresetButtons(yTarget);
+    if (reducedMotion) snapAll();
+    else startLoop();
+  });
+
+  DOM.slider.value = initialY.toFixed(3);
+  updatePresetButtons(yTarget);
+  render(yCur, spreadCur);
+
+  if (!instantStart) {
+    startLoop();
+    // Safety fallback for throttled background tabs or headless captures
+    setTimeout(() => {
+      if (spreadCur < 1.0) {
+        spreadCur = 1.0;
+        render(yCur, spreadCur);
+      }
+    }, SPREAD_DELAY_MS + SPREAD_DUR_MS + 140);
+  }
+})();
+</script>
+<nav class="xfoot" aria-label="Previous and next explorer"><a class="prev" href="girder-cut.html"><small>Previous</small><b>What are T and M at a cut?</b></a><a class="next" href="bending-stress.html"><small>Next</small><b>What is y in σ = M·y / I?</b></a></nav>
+</body>
+</html>

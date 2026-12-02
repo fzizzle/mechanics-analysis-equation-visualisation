@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bending Stress Explorer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  html { color-scheme: light dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+
+  :root {
+    --bg: #f5f5f7;
+    --panel: #ffffff;
+    --panel-sub: #f8f9fb;
+    --fg: #1d1d1f;
+    --soft: #636672;
+    --line: #e2e5ec;
+    --line-strong: #c7ccd8;
+    --or: #c25912;
+    --or-soft: rgba(194, 89, 18, 0.11);
+    --gr: #1b7f56;
+    --gr-soft: rgba(27, 127, 86, 0.11);
+    --bl: #0066cc;
+    --bl-soft: rgba(0, 102, 204, 0.10);
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045);
+    --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    --display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    --text: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+
+    /* 3D material tokens (light) */
+    --pipe-hi: #d6dbe5;
+    --pipe-mid: #aeb5c4;
+    --pipe-lo: #7c8496;
+    --pipe-cut-h: #c6ccd7;
+    --pipe-cut-v: #b4bbc9;
+    --pipe-front: #bec5d2;
+    --pipe-edge: #5d6475;
+
+    --fl-front: #e7ebf2;
+    --fl-cut-h: #dee4ee;
+    --fl-cut-v: #cfd7e5;
+    --fl-cav-hi: #cad2e0;
+    --fl-cav-lo: #a1abbd;
+    --fl-edge: #8d97aa;
+
+    --or-hi: #fac590;
+    --or-mid: #e68a3e;
+    --or-lo: #c4641b;
+    --or-edge: #8e420b;
+
+    --bl-hi: #8ec1ff;
+    --bl-mid: #3c84f0;
+    --bl-lo: #1d57be;
+    --bl-edge: #154194;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1116;
+      --panel: #171a22;
+      --panel-sub: #1d212b;
+      --fg: #f1f3f8;
+      --soft: #9aa2b4;
+      --line: #2a2f3d;
+      --line-strong: #3d4457;
+      --or: #f29a52;
+      --or-soft: rgba(242, 154, 82, 0.16);
+      --gr: #4ac992;
+      --gr-soft: rgba(74, 201, 146, 0.15);
+      --bl: #5da6ff;
+      --bl-soft: rgba(93, 166, 255, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.30);
+      --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      color-scheme: dark;
+
+      /* 3D material tokens (dark) */
+      --pipe-hi: #6d768a;
+      --pipe-mid: #4e5668;
+      --pipe-lo: #323846;
+      --pipe-cut-h: #5b6477;
+      --pipe-cut-v: #4a5264;
+      --pipe-front: #565f72;
+      --pipe-edge: #242934;
+
+      --fl-front: #313847;
+      --fl-cut-h: #2b3240;
+      --fl-cut-v: #242a36;
+      --fl-cav-hi: #1f2531;
+      --fl-cav-lo: #141822;
+      --fl-edge: #535d73;
+
+      --or-hi: #f8bc83;
+      --or-mid: #df7d35;
+      --or-lo: #b25614;
+      --or-edge: #7c3807;
+
+      --bl-hi: #7db8ff;
+      --bl-mid: #3a80e6;
+      --bl-lo: #1d4fa8;
+      --bl-edge: #123476;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0f1116;
+    --panel: #171a22;
+    --panel-sub: #1d212b;
+    --fg: #f1f3f8;
+    --soft: #9aa2b4;
+    --line: #2a2f3d;
+    --line-strong: #3d4457;
+    --or: #f29a52;
+    --or-soft: rgba(242, 154, 82, 0.16);
+    --gr: #4ac992;
+    --gr-soft: rgba(74, 201, 146, 0.15);
+    --bl: #5da6ff;
+    --bl-soft: rgba(93, 166, 255, 0.15);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.30);
+    --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color-scheme: dark;
+
+    --pipe-hi: #6d768a;
+    --pipe-mid: #4e5668;
+    --pipe-lo: #323846;
+    --pipe-cut-h: #5b6477;
+    --pipe-cut-v: #4a5264;
+    --pipe-front: #565f72;
+    --pipe-edge: #242934;
+
+    --fl-front: #313847;
+    --fl-cut-h: #2b3240;
+    --fl-cut-v: #242a36;
+    --fl-cav-hi: #1f2531;
+    --fl-cav-lo: #141822;
+    --fl-edge: #535d73;
+
+    --or-hi: #f8bc83;
+    --or-mid: #df7d35;
+    --or-lo: #b25614;
+    --or-edge: #7c3807;
+
+    --bl-hi: #7db8ff;
+    --bl-mid: #3a80e6;
+    --bl-lo: #1d4fa8;
+    --bl-edge: #123476;
+  }
+
+
+:root{--ink:var(--fg);--muted:var(--soft);--orange:var(--or);--blue:var(--bl);--green:var(--gr);--edge:var(--pipe-edge)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--text)}main{max-width:900px;margin:auto;padding:clamp(16px,3vw,30px)}h1,h2,h3,p{margin:0}h1{font:700 31px/1.14 var(--display);letter-spacing:-.025em}p,small{color:var(--muted)}header p{margin:7px 0 15px}.o{color:var(--orange)}.b{color:var(--blue)}.g{color:var(--green)}u,.tensor{text-underline-offset:.14em}.tensor{text-decoration:underline double}sub{font-size:.68em}.form{display:flex;gap:12px 25px;flex-wrap:wrap;font:600 20px var(--display);padding-bottom:16px;border-bottom:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.defs{margin:16px 0}.defs article{padding-left:12px;border-left:3px solid currentColor}.defs h2,h3{font-size:15px}.defs p,.caption,.note,footer{font-size:13px}.big{font:700 28px/1.2 var(--display);letter-spacing:.02em}.big small{font-size:13px;letter-spacing:0}.nums,table,output{font-variant-numeric:tabular-nums}.vectors{margin:0 0 17px;font-size:13px}.card,.controls,.work{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.card h2,.work h2{font-size:17px;letter-spacing:-.025em}.idx{display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:24px;height:24px;font-size:12px;margin-right:8px}.diagram{width:100%;display:block;margin-block:8px}.caption{min-height:3em}.controls{margin:14px 0}.controltitle{display:flex;justify-content:space-between;align-items:baseline}.controltitle output{font:700 22px var(--display)}.range{position:relative;height:34px;display:grid;align-items:center;margin:0 10px}  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--bl) 0%,
+      var(--bl) var(--pct, 50%),
+      var(--line) var(--pct, 50%),
+      var(--line) 100%
+    );
+    outline: none;
+    cursor: pointer;
+    margin: 0;
+    display: block;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--bl);
+    box-shadow: var(--thumb-shadow);
+    cursor: grab;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  }
+
+  input[type=range]:hover::-webkit-slider-thumb {
+    transform: scale(1.09);
+  }
+
+  input[type=range]:active::-webkit-slider-thumb {
+    cursor: grabbing;
+    transform: scale(1.13);
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--bl);
+    box-shadow: var(--thumb-shadow);
+    cursor: grab;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  input[type=range]:focus-visible {
+    outline: 2px solid var(--bl);
+    outline-offset: 6px;
+    border-radius: 999px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .presets button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel-sub);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .presets button:hover {
+    border-color: var(--bl);
+    background: var(--panel);
+  }
+
+  .presets button:active {
+    transform: scale(0.97);
+  }
+
+  .presets button:focus-visible {
+    outline: 2px solid var(--bl);
+    outline-offset: 2px;
+  }
+
+  .presets button[aria-pressed=true] {
+    background: var(--bl-soft);
+    border-color: var(--bl);
+    color: var(--bl);
+    font-weight: 600;
+  }
+
+.work{margin-bottom:14px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{text-align:right;padding:6px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead th{font-weight:550}tfoot td,tfoot th{border:0;font-weight:650}.note{margin-top:8px}.plot{align-items:center}.plot svg{width:100%;max-height:230px}.plot output{display:block;font:700 20px var(--display);margin:8px 0}footer{color:var(--muted);margin:14px 2px}svg text{font:600 12px var(--text);paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}svg path,svg polygon{stroke-linejoin:round;stroke-linecap:round}@media(max-width:639px){.grid{grid-template-columns:1fr}.caption{min-height:0}.card,.controls,.work{padding:14px}.plot svg{order:2}.defs{gap:10px}}
+
+.card,.controls,.work{box-shadow:var(--shadow)}
+h2,.controltitle,.idx{font-family:var(--display)}
+.card h2,.work h2{font-size:15.5px}
+.idx{background:var(--fg);color:var(--bg);border:0}
+.vectors{color:var(--soft)}
+.defs{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:450px){.presets{gap:4px}.presets button{padding:5px 8px}td,th{padding:5px 3px}}
+@media(max-width:639px){.defs{grid-template-columns:1fr}}
+svg .symbol{font-size:15px}.active-row{background:var(--panel-sub)}.plot .caption{min-height:0}.plot svg{order:0}
+</style><style>
+  :root { --xn-bg: #f5f5f7; --xn-bar: rgba(245,245,247,.82); --xn-panel: #ffffff; --xn-fg: #1d1d1f; --xn-soft: #636672;
+    --xn-line: #e2e5ec; --xn-bl: #0066cc; --xn-bl-soft: rgba(0,102,204,.10);
+    --xn-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.045);
+    --xn-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    --xn-text: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --xn-bg: #0f1116; --xn-bar: rgba(15,17,22,.80);
+    --xn-panel: #171a22; --xn-fg: #f1f3f8; --xn-soft: #9aa2b4; --xn-line: #2a2f3d; --xn-bl: #5da6ff; --xn-bl-soft: rgba(93,166,255,.15);
+    --xn-shadow: 0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.30); } }
+  :root[data-theme="dark"] { --xn-bg: #0f1116; --xn-bar: rgba(15,17,22,.80); --xn-panel: #171a22; --xn-fg: #f1f3f8;
+    --xn-soft: #9aa2b4; --xn-line: #2a2f3d; --xn-bl: #5da6ff; --xn-bl-soft: rgba(93,166,255,.15);
+    --xn-shadow: 0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.30); }
+
+  .xnav { position: sticky; top: 0; z-index: 50; background: var(--xn-bar); border-bottom: 1px solid var(--xn-line);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); font-family: var(--xn-text); }
+  .xnav-in { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding-block: 9px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .xnav-where { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--xn-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xbtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--xn-line); background: var(--xn-panel); color: var(--xn-fg); font: 600 13px/1 var(--xn-text); text-decoration: none;
+    transition: border-color .2s ease, color .2s ease, transform .2s cubic-bezier(.2,.8,.2,1); }
+  .xbtn:hover { border-color: var(--xn-bl); color: var(--xn-bl); }
+  .xbtn:active { transform: scale(.97); }
+  .xbtn:focus-visible, .xfoot a:focus-visible { outline: 2px solid var(--xn-bl); outline-offset: 2px; }
+  .xbtn[aria-disabled="true"] { opacity: .38; pointer-events: none; }
+  .xbtn svg { width: 14px; height: 14px; flex: none; }
+  .xfoot { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 8px 44px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); font-family: var(--xn-text); }
+  .xfoot a { display: block; min-width: 0; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--xn-line); background: var(--xn-panel);
+    color: var(--xn-fg); text-decoration: none; box-shadow: var(--xn-shadow); transition: border-color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+  .xfoot a:hover { border-color: var(--xn-bl); transform: translateY(-1px); }
+  .xfoot a.next { text-align: right; grid-column: 2; }
+  .xfoot small { display: block; font-size: 12.5px; color: var(--xn-soft); margin-bottom: 3px; }
+  .xfoot b { display: block; font: 600 15.5px/1.3 var(--xn-display); text-wrap: balance; }
+  @media (max-width: 640px) { .xnav-where { display: none; } .xnav-in { justify-content: space-between; } .xnav-in .xsp { flex: 1; }
+    .xfoot { grid-template-columns: 1fr; } .xfoot a.next { grid-column: 1; } }
+  @media (prefers-reduced-motion: reduce) { .xbtn, .xfoot a { transition: none; } }
+</style>
+</head><body>
+<nav class="xnav" aria-label="Explorers"><div class="xnav-in"><a class="xbtn" href="./"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.3"/></svg>All explorers</a><span class="xnav-where">Building Stress Analysis, 3 of 6</span><span class="xsp"></span><a class="xbtn" href="parallel-axis.html" title="What is A·d² in the parallel-axis theorem?"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Previous</a><a class="xbtn" href="box-girder-shear.html" title="What are S* and b in the shear stress formula?">Next<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a></div></nav><main>
+<header><h1>What is <span class="o">y</span> in <span class="b">σ</span> = M·<span class="o">y</span> / I?</h1><p>Drag the fibre down through the box girder to see where compression turns to tension.</p></header>
+<div class="form"><span><span class="b">σ</span> = M · <span class="o">y</span> / I<sub>z</sub></span></div>
+<section class="grid defs">
+<article class="o"><h2>Fibre distance · y</h2><p>Measure vertically from the centroidal axis G, positive upwards.</p><div class="big nums"><span id="distance"></span> <small>m</small></div></article>
+<article class="b"><h2>Bending stress · σ</h2><p>Multiply y by M/I<sub>z</sub> to get the fibre’s longitudinal stress.</p><div class="big nums"><span id="stress"></span> <small>MPa</small></div></article></section>
+<p class="vectors">At the peak span moment under self-weight, M is positive and the top fibre is in compression.</p>
+<section class="grid">
+<article class="card"><h2><span class="idx">1</span>Where the fibre is</h2><svg id="whole" class="diagram" viewBox="0 0 320 210" role="img" aria-label="Box girder with signed vertical distance from G to the selected fibre"></svg><p class="caption">Depth starts at the deck surface, while <span class="o">y</span> starts at the green axis <span class="g">G</span>.</p></article>
+<article class="card"><h2><span class="idx">2</span>Pull the stress off the face</h2><svg id="split" class="diagram" viewBox="0 0 320 210" role="img" aria-label="Side view of the girder with the stress diagram slid off the cut face: compression above G, tension below"></svg><p class="caption">Seen from the side with the cut face slid off: above G the stress pushes on the face, below G it pulls away.</p></article></section>
+<section class="controls"><div class="controltitle"><label for="slider"><b>Depth below top fibre</b></label><output id="depth" for="slider"></output></div><div class="range"><input id="slider" type="range" min="0" max="2.8" step="0.0001" value="0.60"></div><div class="presets" id="presets"></div></section>
+<section class="work"><h2>Stress through the section</h2><div class="scroll"><table><thead><tr><th>Fibre</th><th>Depth (m)</th><th class="o">y (m)</th><th class="b">M·y/I<sub>z</sub> (MPa)</th><th>I<sub>z</sub>/|y| (m<sup>3</sup>)</th></tr></thead><tbody id="rows"></tbody></table></div><p class="note">Subtract depth from the centroid depth v to find y. Multiply by M/I<sub>z</sub> for stress, or divide I<sub>z</sub> by |y| for the section modulus.</p></section>
+<section class="card plot grid"><svg id="plot" viewBox="0 0 310 165" role="img" aria-label="Bending stress decreases linearly with depth, crossing zero at G"></svg><div><h2>Stress changes sign at G</h2><p class="caption">Twice the distance from G gives twice the stress magnitude, with compression positive and tension negative.</p></div></section>
+<footer>TD1 · Exercise 1 · M = +26.698 MN·m · I<sub>z</sub> = 11.60 m<sup>4</sup> · v = 1.4765 m · section depth 2.80 m</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+if(['dark','light'].includes(params.get('theme'))) document.documentElement.dataset.theme=params.get('theme');
+const v=1.4765, height=2.8, moment=26.698;
+// Parallel-axis theorem for the deck, both webs together, and bottom flange.
+const inertia=[[13,.25,.125],[1,1.8,1.15],[7,.75,2.425]].reduce(
+ (sum,[width,h,centre])=>sum+width*h**3/12+width*h*(centre-v)**2,0);
+function state(depth){
+ const y=v-depth;
+ return {depth,y,stress:moment*y/inertia,modulus:inertia/Math.abs(y)};
+}
+const signed=(n,d)=>n===0?'0':(n>0?'+':'−')+Math.abs(n).toFixed(Math.abs(n)<.5*10**-d?4:d);
+const metres=n=>n.toFixed(4).replace(/(\.\d{2})0{2}$/, '$1');
+const c=n=>'var(--'+n+')', green=c('gr'), orange=c('or'), blue=c('bl'), edge=c('pipe-edge');
+function line(x,y,X,Y,color,width=1,dash=''){
+ return `<path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+}
+function label(x,y,s,color,anchor='middle'){
+ return `<text class="symbol" x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}">${s}</text>`;
+}
+function dot(x,y,r,color){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;}
+const outline=[[0,0],[13,0],[13,.25],[10,.25],[10,2.8],[3,2.8],[3,.25],[0,.25]];
+const hole=[[3.5,.25],[9.5,.25],[9.5,2.05],[3.5,2.05]];
+function path(points){return 'M'+points.map(p=>p.join(',')).join('L')+'Z';}
+function section(id,x,y,k,run){
+ const project=points=>points.map(([a,b])=>[x+a*k,y+b*k]);
+ const outer=project(outline),inner=project(hole),face=path(outer)+path(inner);
+ function gradient(name,a,b){
+  return `<linearGradient id="${id+name}" x2="0.75" y2="1"><stop stop-color="${c(a)}"/><stop offset="1" stop-color="${c(b)}"/></linearGradient>`;
+ }
+ const paint=name=>'url(#'+id+name+')';
+ let svg='<defs>'+gradient('top','pipe-hi','pipe-mid')+gradient('side','pipe-mid','pipe-lo')+gradient('front','fl-front','pipe-front')+`<clipPath id="${id}clip"><path d="${face}" clip-rule="evenodd"/></clipPath></defs>`;
+ function surface(loop,i,material){
+  const [a,b]=[loop[i],loop[(i+1)%loop.length]];
+  const back=([X,Y])=>[X+run,Y-run];
+  return `<path d="${path([a,b,back(b),back(a)])}" fill="${paint(material)}" stroke="${edge}" stroke-width=".8"/>`;
+ }
+ // Back wall, floor and left wall of the hollow, then the outer shell.
+ svg+=`<path d="${face}" transform="translate(${run} ${-run})" fill="${c('pipe-lo')}" fill-rule="evenodd"/>`;
+ svg+=surface(inner,2,'top')+surface(inner,3,'side')+surface(outer,3,'side')+surface(outer,1,'side')+surface(outer,0,'top');
+ return svg+`<path d="${face}" fill="${paint('front')}" fill-rule="evenodd" stroke="${edge}" stroke-width="1"/>`;
+}
+const topY=95,scale=16,gY=topY+v*scale;
+$('whole').innerHTML=section('a',32,topY,scale,52)+line(18,gY,249,gY,green,1.6,'4 3')+label(15,gY+5,'G',green,'end')+'<g id="measure"></g>';
+function measure(d){
+ const Y=topY+d*scale;
+ return `<g clip-path="url(#aclip)">${line(31,Y,241,Y,orange,3)}</g>`+
+ line(d<=.25?240:192,Y,272,Y,orange,1,'2 3')+line(249,gY,272,gY,green,1,'2 3')+
+ line(272,gY,272,Y,orange,1.8)+line(268,Y,276,Y,orange,2)+line(268,gY,276,gY,orange,2)+label(282,(Y+gY)/2+5,'y',orange,'start');
+}
+// Drawing 2: the girder seen from the side, so the stress arrows lie along the beam at true length.
+// The cut face is slid off to the right; compression pushes back on it above G, tension pulls away below G.
+const sx0=24,sx1=132,sTop=52,sk=40,sRef=200,sLen=34,sRun=16;
+const sY=d=>sTop+sk*d, sBot=sY(height), sG=sY(v);
+function harrow(x1,y,x2,color,width){
+ const len=Math.abs(x2-x1); if(len<.6)return dot(x2,y,width*.6,color);
+ const dir=Math.sign(x2-x1),h=Math.min(2.2+width*1.5,len*.75);
+ return line(x1,y,x2-dir*h*.8,y,color,width)+`<path d="${path([[x2,y],[x2-dir*h,y-h*.52],[x2-dir*h,y+h*.52]])}" fill="${color}"/>`;
+}
+const farX=d=>sRef+(v-d)*sLen;      // far end of the arrow at depth d: right of the face in compression, left in tension
+let split='<defs>'+[['Front','fl-front','pipe-front'],['Top','pipe-hi','pipe-mid'],['Side','pipe-mid','pipe-lo']].map(([n,a2,b2])=>
+ `<linearGradient id="s2${n}" x2="0.75" y2="1"><stop stop-color="${c(a2)}"/><stop offset="1" stop-color="${c(b2)}"/></linearGradient>`).join('')+'</defs>';
+// a length of girder: broken off on the left, cut on the right
+const zig=[];for(let i=0;i<=8;i++)zig.push([sx0+(i%2?4:0),sBot-(sBot-sTop)*i/8]);
+split+=`<path d="${path([[sx0,sTop],[sx1,sTop],[sx1+sRun,sTop-sRun],[sx0+sRun,sTop-sRun]])}" fill="url(#s2Top)" stroke="${edge}" stroke-width=".8"/>`;
+split+=`<path d="${path([[sx1,sTop],[sx1+sRun,sTop-sRun],[sx1+sRun,sBot-sRun],[sx1,sBot]])}" fill="url(#s2Side)" stroke="${edge}" stroke-width=".8"/>`;
+split+=`<path d="${path([[sx1,sTop],[sx1,sBot],...zig])}" fill="url(#s2Front)" stroke="${edge}" stroke-width="1"/>`;
+split+=line(sx0+2,sY(.25),sx1,sY(.25),c('line-strong'),.8)+line(sx0+2,sY(2.05),sx1,sY(2.05),c('line-strong'),.8);
+// the face, slid off along the beam, with the stress on it
+split+=line(sx1,sTop,sRef,sTop,c('line-strong'),1,'3 4')+line(sx1,sBot,sRef,sBot,c('line-strong'),1,'3 4');
+split+=`<path d="${path([[sRef,sTop],[farX(0),sTop],[sRef,sG]])}" fill="${c('bl-soft')}"/><path d="${path([[sRef,sG],[sRef,sBot],[farX(height),sBot]])}" fill="${c('or-soft')}"/>`;
+for(let d=.1;d<height;d+=.2) split+=`<g opacity=".8">${harrow(farX(d),sY(d),sRef,blue,1.3)}</g>`;
+split+=line(farX(0),sTop,farX(height),sBot,blue,1.4)+line(sRef,sTop,sRef,sBot,c('fg'),1.6);
+split+=line(sx0-12,sG,sRef+56,sG,green,1.4,'4 3')+label(sRef+61,sG+5,'G',green,'start');
+split+=`<text x="${sRef+4}" y="${sTop-9}" fill="${c('soft')}">compression</text><text x="${sRef-4}" y="${sBot+16}" text-anchor="end" fill="${c('soft')}">tension</text>`;
+$('split').innerHTML=split+'<g id="chosen"></g>';
+function selectedArrow(s){
+ const y=sY(s.depth),x=farX(s.depth);
+ return line(sx0+2,y,sx1,y,orange,2.4)+line(sx1,y,Math.min(x,sRef),y,orange,1,'2 3')+harrow(x,y,sRef,blue,3)+
+  label(Math.max(x,sRef)+7,y+5,'σ',blue,'start');
+}
+const plotX=d=>36+246*d/height, plotY=s=>80-s*15,zero=plotX(v);
+const start=state(0),end=state(height);
+$('plot').innerHTML=`<path d="${path([[36,80],[36,plotY(start.stress)],[zero,80]])}" fill="${c('bl-soft')}"/><path d="${path([[zero,80],[282,80],[282,plotY(end.stress)]])}" fill="${c('or-soft')}"/>`+
+ line(36,80,288,80,c('line-strong'))+line(36,20,36,133,c('line-strong'))+
+ line(zero,37,zero,132,green,1,'3 3')+label(zero,148,'G',green)+label(12,19,'σ',blue)+label(288,149,'Depth',c('soft'),'end')+
+ line(36,plotY(start.stress),282,plotY(end.stress),blue,2)+ '<circle id="point" r="4.5" stroke="var(--panel)" stroke-width="2" fill="var(--bl)"/>';
+function row(name,active){
+ const r=$('rows').insertRow();
+ r.innerHTML='<th scope="row">'+name+'</th><td></td><td class="o"></td><td class="b"></td><td></td>';
+ if(active)r.className='active-row';
+ return r.cells;
+}
+function fill(cells,s){
+ cells[1].textContent=metres(s.depth);cells[2].textContent=signed(s.y,4);cells[3].textContent=signed(s.stress,2);
+ cells[4].textContent=Number.isFinite(s.modulus)?s.modulus.toFixed(3):'—';
+}
+fill(row('Top fibre'),start);const live=row('This fibre',true);fill(row('Soffit'),end);
+const slider=$('slider'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+let current=.6,target=.6,frame=0,last=0;
+if(params.has('depth')&&Number.isFinite(+params.get('depth'))) current=target=Math.round(10000*Math.max(0,Math.min(height,+params.get('depth'))))/10000;
+function render(){
+ const s=state(current);
+ $('depth').value=metres(current)+' m';$('distance').textContent=signed(s.y,4);$('stress').textContent=signed(s.stress,2);
+ fill(live,s);$('measure').innerHTML=measure(current);$('chosen').innerHTML=selectedArrow(s);
+ $('point').setAttribute('cx',plotX(current));$('point').setAttribute('cy',plotY(s.stress));
+ slider.value=current;slider.setAttribute('aria-valuetext',metres(current)+' metres below the top');
+ document.documentElement.style.setProperty('--pct',current/height*100+'%');
+}
+function animate(now){
+ const dt=Math.min(.09,(now-last)/1000);last=now;
+ current+=(target-current)*(-Math.expm1(-12*dt));
+ if(Math.abs(target-current)<.000005||motion.matches)current=target;
+ render();frame=current===target?0:requestAnimationFrame(animate);
+}
+function select(d){
+ target=d;
+ for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.depth===d);
+ if(motion.matches){cancelAnimationFrame(frame);frame=0;current=d;render();}
+ else if(!frame&&current!==target){last=performance.now();frame=requestAnimationFrame(animate);}
+}
+for(const [d,name] of [[0,'Top fibre'],[.25,'Deck underside'],[v,'Centroid'],[height,'Soffit']]){
+ const b=document.createElement('button');b.textContent=name;b.dataset.depth=d;b.onclick=()=>select(d);$('presets').append(b);
+}
+slider.oninput=()=>select(+slider.value);
+slider.onkeydown=e=>{
+ const steps={ArrowRight:.01,ArrowUp:.01,ArrowLeft:-.01,ArrowDown:-.01,PageUp:.1,PageDown:-.1};
+ if(!(e.key in steps||e.key==='Home'||e.key==='End'))return;
+ e.preventDefault();select(e.key==='Home'?0:e.key==='End'?height:Math.max(0,Math.min(height,Math.round((target+steps[e.key])*10000)/10000)));
+};
+select(current);render();
+</script><nav class="xfoot" aria-label="Previous and next explorer"><a class="prev" href="parallel-axis.html"><small>Previous</small><b>What is A·d² in the parallel-axis theorem?</b></a><a class="next" href="box-girder-shear.html"><small>Next</small><b>What are S* and b in the shear stress formula?</b></a></nav>
+</body></html>

@@ -1,0 +1,1940 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Standalone interactive concept explainer for Hagen-Poiseuille pipe flow (FLM TD3 Exercise 8).
+     Safe for embedding in Obsidian notes via iframe or opening directly in a browser. -->
+<title>Pipe Core Explorer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  html { color-scheme: light dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+
+  :root {
+    --bg: #f5f5f7;
+    --panel: #ffffff;
+    --panel-sub: #f8f9fb;
+    --fg: #1d1d1f;
+    --soft: #636672;
+    --line: #e2e5ec;
+    --line-strong: #c7ccd8;
+    --or: #c25912;
+    --or-soft: rgba(194, 89, 18, 0.11);
+    --gr: #1b7f56;
+    --gr-soft: rgba(27, 127, 86, 0.11);
+    --bl: #0066cc;
+    --bl-soft: rgba(0, 102, 204, 0.10);
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045);
+    --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    --display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    --text: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+
+    /* 3D material tokens (light) */
+    --pipe-hi: #d6dbe5;
+    --pipe-mid: #aeb5c4;
+    --pipe-lo: #7c8496;
+    --pipe-in-hi: #e2e6ef;
+    --pipe-in-lo: #c5cddb;
+    --pipe-cut-h: #c6ccd7;
+    --pipe-cut-v: #b4bbc9;
+    --pipe-front: #bec5d2;
+    --pipe-edge: #5d6475;
+
+    --water-trough: rgba(42, 152, 206, 0.09);
+    --water-front: rgba(48, 160, 214, 0.14);
+    --water-cut-v: rgba(42, 152, 206, 0.12);
+    --water-cut-h: rgba(42, 152, 206, 0.17);
+    --water-back: rgba(42, 152, 206, 0.08);
+    --water-edge: rgba(24, 114, 162, 0.36);
+    --water-core: rgba(24, 134, 204, 0.25);
+    --or-wash: rgba(214, 98, 20, 0.19);
+    --or-wash-back: rgba(214, 98, 20, 0.10);
+    --streak: rgba(12, 92, 146, 0.45);
+    --streak-soft: rgba(12, 92, 146, 0.26);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1116;
+      --panel: #171a22;
+      --panel-sub: #1d212b;
+      --fg: #f1f3f8;
+      --soft: #9aa2b4;
+      --line: #2a2f3d;
+      --line-strong: #3d4457;
+      --or: #f29a52;
+      --or-soft: rgba(242, 154, 82, 0.16);
+      --gr: #4ac992;
+      --gr-soft: rgba(74, 201, 146, 0.15);
+      --bl: #5da6ff;
+      --bl-soft: rgba(93, 166, 255, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.30);
+      --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      color-scheme: dark;
+
+      /* 3D material tokens (dark) */
+      --pipe-hi: #6d768a;
+      --pipe-mid: #4e5668;
+      --pipe-lo: #323846;
+      --pipe-in-hi: #3b4252;
+      --pipe-in-lo: #232834;
+      --pipe-cut-h: #5b6477;
+      --pipe-cut-v: #4a5264;
+      --pipe-front: #565f72;
+      --pipe-edge: #242934;
+
+      --water-trough: rgba(74, 186, 236, 0.10);
+      --water-front: rgba(82, 192, 240, 0.14);
+      --water-cut-v: rgba(74, 186, 236, 0.12);
+      --water-cut-h: rgba(74, 186, 236, 0.18);
+      --water-back: rgba(74, 186, 236, 0.08);
+      --water-edge: rgba(114, 208, 248, 0.38);
+      --water-core: rgba(74, 176, 244, 0.26);
+      --or-wash: rgba(244, 158, 86, 0.21);
+      --or-wash-back: rgba(244, 158, 86, 0.11);
+      --streak: rgba(164, 224, 255, 0.50);
+      --streak-soft: rgba(164, 224, 255, 0.28);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0f1116;
+    --panel: #171a22;
+    --panel-sub: #1d212b;
+    --fg: #f1f3f8;
+    --soft: #9aa2b4;
+    --line: #2a2f3d;
+    --line-strong: #3d4457;
+    --or: #f29a52;
+    --or-soft: rgba(242, 154, 82, 0.16);
+    --gr: #4ac992;
+    --gr-soft: rgba(74, 201, 146, 0.15);
+    --bl: #5da6ff;
+    --bl-soft: rgba(93, 166, 255, 0.15);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.30);
+    --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color-scheme: dark;
+
+    --pipe-hi: #6d768a;
+    --pipe-mid: #4e5668;
+    --pipe-lo: #323846;
+    --pipe-in-hi: #3b4252;
+    --pipe-in-lo: #232834;
+    --pipe-cut-h: #5b6477;
+    --pipe-cut-v: #4a5264;
+    --pipe-front: #565f72;
+    --pipe-edge: #242934;
+
+    --water-trough: rgba(74, 186, 236, 0.10);
+    --water-front: rgba(82, 192, 240, 0.14);
+    --water-cut-v: rgba(74, 186, 236, 0.12);
+    --water-cut-h: rgba(74, 186, 236, 0.18);
+    --water-back: rgba(74, 186, 236, 0.08);
+    --water-edge: rgba(114, 208, 248, 0.38);
+    --water-core: rgba(74, 176, 244, 0.26);
+    --or-wash: rgba(244, 158, 86, 0.21);
+    --or-wash-back: rgba(244, 158, 86, 0.11);
+    --streak: rgba(164, 224, 255, 0.50);
+    --streak-soft: rgba(164, 224, 255, 0.28);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--text);
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  sup, sub { line-height: 0; }
+
+  .page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding-block: 28px 40px;
+    padding-left: max(18px, env(safe-area-inset-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right, 0px));
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 31px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.14;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+
+  .lede {
+    color: var(--soft);
+    font-size: 15.5px;
+    margin: 0 0 16px;
+  }
+
+  .formula {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .defs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 0 0 16px;
+  }
+
+  .def {
+    padding-left: 14px;
+    border-left: 3px solid var(--or);
+    min-width: 0;
+  }
+
+  .def.def-bl {
+    border-left-color: var(--bl);
+  }
+
+  .def h3 {
+    font-family: var(--display);
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 4px;
+    text-wrap: balance;
+  }
+
+  .def p {
+    font-size: 13.6px;
+    color: var(--soft);
+    margin: 0 0 8px;
+    line-height: 1.48;
+  }
+
+  .def-val {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .def-val .v {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .def-val .u {
+    font-size: 13.5px;
+    color: var(--soft);
+  }
+
+  .legend {
+    font-size: 13.5px;
+    color: var(--soft);
+    margin: 0 0 20px;
+  }
+
+  .views {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .view {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 16px 15px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view h2 {
+    font-family: var(--display);
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .view h2 b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+    flex: none;
+  }
+
+  .view svg {
+    margin: auto 0;
+  }
+
+  .cap {
+    font-size: 13px;
+    color: var(--soft);
+    margin: 10px 0 0;
+    line-height: 1.48;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  /* Bespoke control deck */
+  .controls {
+    margin-top: 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .ctrl-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 12px;
+  }
+
+  .ctrl-top label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .readout-r {
+    font-family: var(--display);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .slider-wrap {
+    position: relative;
+    padding: 6px 0 12px;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--bl) 0%,
+      var(--bl) var(--pct, 50%),
+      var(--line) var(--pct, 50%),
+      var(--line) 100%
+    );
+    outline: none;
+    cursor: pointer;
+    margin: 0;
+    display: block;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--bl);
+    box-shadow: var(--thumb-shadow);
+    cursor: grab;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  }
+
+  input[type=range]:hover::-webkit-slider-thumb {
+    transform: scale(1.09);
+  }
+
+  input[type=range]:active::-webkit-slider-thumb {
+    cursor: grabbing;
+    transform: scale(1.13);
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--bl);
+    box-shadow: var(--thumb-shadow);
+    cursor: grab;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  input[type=range]:focus-visible {
+    outline: 2px solid var(--bl);
+    outline-offset: 6px;
+    border-radius: 999px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .presets button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel-sub);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .presets button:hover {
+    border-color: var(--bl);
+    background: var(--panel);
+  }
+
+  .presets button:active {
+    transform: scale(0.97);
+  }
+
+  .presets button:focus-visible {
+    outline: 2px solid var(--bl);
+    outline-offset: 2px;
+  }
+
+  .presets button.on {
+    background: var(--bl-soft);
+    border-color: var(--bl);
+    color: var(--bl);
+    font-weight: 600;
+  }
+
+  .card {
+    margin-top: 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px 15px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .plot-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+  }
+
+  .plot-card > * { min-width: 0; }
+
+  .plot-card svg {
+    max-height: 230px;
+  }
+
+  .plot-copy p {
+    font-size: 13.8px;
+    color: var(--soft);
+    margin: 0;
+    line-height: 1.58;
+  }
+
+  .plot-copy .math {
+    font-family: var(--display);
+    font-weight: 600;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+
+  .tablewrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+  }
+
+  th, td {
+    text-align: right;
+    padding: 7px 8px;
+    border-top: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  th {
+    font-weight: 600;
+    font-size: 12.5px;
+    border-top: 0;
+    color: var(--soft);
+    padding-top: 2px;
+  }
+
+  th:first-child, td:first-child { text-align: left; padding-left: 2px; }
+  th:last-child, td:last-child { padding-right: 2px; }
+
+  tr.sum td {
+    font-weight: 600;
+    border-top: 1.5px solid var(--fg);
+    padding-top: 8px;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: 0.5px;
+  }
+
+  .swatch.or-bg { background: var(--or); }
+  .swatch.bl-bg { background: var(--bl); }
+
+  .or { color: var(--or); }
+  .gr { color: var(--gr); }
+  .bl { color: var(--bl); }
+  .soft { color: var(--soft); }
+
+  .note {
+    font-size: 13px;
+    color: var(--soft);
+    margin: 10px 0 0;
+    line-height: 1.52;
+  }
+
+  .data-line {
+    font-size: 12.5px;
+    color: var(--soft);
+    margin: 18px 2px 0;
+    line-height: 1.5;
+  }
+
+  /* SVG typography and label halos */
+  .lbl { font: 600 12.5px var(--text); }
+  .lbl-lg { font: 700 13.5px var(--display); }
+  .sm { font: 500 11.5px var(--text); }
+  .num { font: 600 12px var(--display); font-variant-numeric: tabular-nums; }
+  svg text {
+    paint-order: stroke;
+    stroke: var(--panel);
+    stroke-width: 3.6px;
+    stroke-linejoin: round;
+  }
+  svg text.nh { stroke: none !important; }
+
+  @media (max-width: 640px) {
+    .page { padding-block: 20px 32px; padding-left: 14px; padding-right: 14px; }
+    .views, .defs, .plot-card { grid-template-columns: 1fr; }
+    .defs { gap: 14px; }
+    .plot-card { gap: 12px; }
+    h1 { font-size: 25px; }
+    .formula { font-size: 17px; }
+    .def-val .v { font-size: 24px; }
+    .card, .controls, .view { padding: 14px 13px 13px; }
+    table { font-size: 12.5px; }
+    th { font-size: 11px; }
+    th, td { padding: 6px 4px; }
+    .swatch { width: 7px; height: 7px; margin-right: 5px; }
+    .readout-r { font-size: 20px; }
+  }
+
+  @keyframes flow-v1 {
+    from { stroke-dashoffset: 0; }
+    to   { stroke-dashoffset: -30; }
+  }
+
+  @keyframes flow-v2 {
+    from { stroke-dashoffset: 0; }
+    to   { stroke-dashoffset: -24; }
+  }
+
+  .flow-streak {
+    fill: none;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .flow-streak.v1-s {
+    animation-name: flow-v1;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .flow-streak.v2-s {
+    animation-name: flow-v2;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    input[type=range]::-webkit-slider-thumb,
+    input[type=range]::-moz-range-thumb,
+    .presets button {
+      transition: none;
+    }
+    .flow-streak.v1-s,
+    .flow-streak.v2-s {
+      animation: none !important;
+    }
+  }
+</style>
+<style>
+  :root { --xn-bg: #f5f5f7; --xn-bar: rgba(245,245,247,.82); --xn-panel: #ffffff; --xn-fg: #1d1d1f; --xn-soft: #636672;
+    --xn-line: #e2e5ec; --xn-bl: #0066cc; --xn-bl-soft: rgba(0,102,204,.10);
+    --xn-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.045);
+    --xn-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    --xn-text: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --xn-bg: #0f1116; --xn-bar: rgba(15,17,22,.80);
+    --xn-panel: #171a22; --xn-fg: #f1f3f8; --xn-soft: #9aa2b4; --xn-line: #2a2f3d; --xn-bl: #5da6ff; --xn-bl-soft: rgba(93,166,255,.15);
+    --xn-shadow: 0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.30); } }
+  :root[data-theme="dark"] { --xn-bg: #0f1116; --xn-bar: rgba(15,17,22,.80); --xn-panel: #171a22; --xn-fg: #f1f3f8;
+    --xn-soft: #9aa2b4; --xn-line: #2a2f3d; --xn-bl: #5da6ff; --xn-bl-soft: rgba(93,166,255,.15);
+    --xn-shadow: 0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.30); }
+
+  .xnav { position: sticky; top: 0; z-index: 50; background: var(--xn-bar); border-bottom: 1px solid var(--xn-line);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); font-family: var(--xn-text); }
+  .xnav-in { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding-block: 9px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .xnav-where { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--xn-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xbtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--xn-line); background: var(--xn-panel); color: var(--xn-fg); font: 600 13px/1 var(--xn-text); text-decoration: none;
+    transition: border-color .2s ease, color .2s ease, transform .2s cubic-bezier(.2,.8,.2,1); }
+  .xbtn:hover { border-color: var(--xn-bl); color: var(--xn-bl); }
+  .xbtn:active { transform: scale(.97); }
+  .xbtn:focus-visible, .xfoot a:focus-visible { outline: 2px solid var(--xn-bl); outline-offset: 2px; }
+  .xbtn[aria-disabled="true"] { opacity: .38; pointer-events: none; }
+  .xbtn svg { width: 14px; height: 14px; flex: none; }
+  .xfoot { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 8px 44px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); font-family: var(--xn-text); }
+  .xfoot a { display: block; min-width: 0; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--xn-line); background: var(--xn-panel);
+    color: var(--xn-fg); text-decoration: none; box-shadow: var(--xn-shadow); transition: border-color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+  .xfoot a:hover { border-color: var(--xn-bl); transform: translateY(-1px); }
+  .xfoot a.next { text-align: right; grid-column: 2; }
+  .xfoot small { display: block; font-size: 12.5px; color: var(--xn-soft); margin-bottom: 3px; }
+  .xfoot b { display: block; font: 600 15.5px/1.3 var(--xn-display); text-wrap: balance; }
+  @media (max-width: 640px) { .xnav-where { display: none; } .xnav-in { justify-content: space-between; } .xnav-in .xsp { flex: 1; }
+    .xfoot { grid-template-columns: 1fr; } .xfoot a.next { grid-column: 1; } }
+  @media (prefers-reduced-motion: reduce) { .xbtn, .xfoot a { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="xnav" aria-label="Explorers"><div class="xnav-in"><a class="xbtn" href="./"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.3"/></svg>All explorers</a><span class="xnav-where">Fluid Mechanics, 1 of 1</span><span class="xsp"></span><a class="xbtn" href="facet-stress.html" title="What are σₙ and τ on a facet?"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Previous</a><span class="xbtn" aria-disabled="true">Next<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></span></div></nav>
+<div class="page">
+  <h1>Why does the <span class="bl">shear stress</span> in a pipe grow with <i>r</i>?</h1>
+  <p class="lede">Drag the radius <i>r</i> of the core—an imaginary cylinder of the same fluid—to see how pressure push and viscous shear drag stay in balance in laminar pipe flow.</p>
+
+  <p class="formula">
+    <span class="or">(P<sub>1</sub> − P<sub>2</sub>) · πr<sup>2</sup></span>
+    =
+    <span class="bl">τ · 2πrL</span>
+    &nbsp;⇒&nbsp;
+    <span class="bl">τ(r)</span> = (r / 2) · |dP/dx|
+  </p>
+
+  <div class="defs">
+    <div class="def">
+      <h3><span class="or">(P<sub>1</sub> − P<sub>2</sub>) · πr<sup>2</sup></span> · Net pressure push</h3>
+      <p>Pressure pushes on both ends of area πr<sup>2</sup>, so the net driving force grows as <i>r</i><sup>2</sup>.</p>
+      <div class="def-val"><span class="v or" id="fpVal">+98.2</span><span class="u">μN</span></div>
+    </div>
+    <div class="def def-bl">
+      <h3><span class="bl">τ · 2πrL</span> · Viscous shear drag</h3>
+      <p>Slower outer fluid drags on the side area 2πrL (∝ <i>r</i>), so <span class="bl">τ</span> must rise linearly with <i>r</i>.</p>
+      <div class="def-val"><span class="v bl" id="tauDefVal">0.0625</span><span class="u">Pa</span></div>
+    </div>
+  </div>
+
+  <p class="legend">The <span class="gr">green axis</span> is the centreline (<i>r</i> = 0); |dP/dx|, core length <i>L</i>, pipe radius <i>R</i> and viscosity μ stay fixed.</p>
+
+  <div class="views">
+    <div class="view">
+      <h2><b>1</b>Where the core is</h2>
+      <svg id="v1" viewBox="-174 -176 410 296" role="img" aria-label="Cutaway round pipe showing the fluid core cylinder of radius r around the green axis"></svg>
+      <p class="cap">A quarter-cutaway shows the <span class="or">orange core end</span> and <span class="bl">blue side</span> of radius <i>r</i> nested around the <span class="gr">axis</span>.</p>
+    </div>
+    <div class="view">
+      <h2><b>2</b>Pull the core out</h2>
+      <svg id="v2" viewBox="-242 -106 410 330" role="img" aria-label="Fluid core pulled out along the pipe axis with pressure arrows on its ends and shear arrows on its side"></svg>
+      <p class="cap">With this imaginary cylinder of the same fluid slid out along the axis (dashed where it was), its <span class="or">end pressure forces</span> balance the <span class="bl">viscous shear</span> on its side.</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-top">
+      <label for="r">Core radius</label>
+      <span class="readout-r" id="rlab">r = 2.50 mm</span>
+    </div>
+    <div class="slider-wrap">
+      <input id="r" type="range" min="0" max="5" step="0.05" value="2.5" aria-label="Core radius r in millimetres">
+    </div>
+    <div class="presets" role="group" aria-label="Radius presets">
+      <button type="button" data-r="0">axis (r = 0)</button>
+      <button type="button" data-r="0.5">near axis (0.5 mm)</button>
+      <button type="button" data-r="2.5">r = R/2</button>
+      <button type="button" data-r="5">wall (r = R)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Core face</th>
+            <th>Area (mm<sup>2</sup>)</th>
+            <th>Stress (Pa)</th>
+            <th>Force (μN)</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr>
+            <td><span class="swatch or-bg"></span>Upstream end</td>
+            <td id="tA1"></td>
+            <td id="tS1"></td>
+            <td id="tF1" class="or"></td>
+          </tr>
+          <tr>
+            <td><span class="swatch or-bg"></span>Downstream end</td>
+            <td id="tA2"></td>
+            <td id="tS2"></td>
+            <td id="tF2" class="or"></td>
+          </tr>
+          <tr>
+            <td><span class="swatch bl-bg"></span>Cylindrical side</td>
+            <td id="tAs"></td>
+            <td id="tSs" class="bl"></td>
+            <td id="tFs" class="bl"></td>
+          </tr>
+          <tr class="sum">
+            <td>Net axial force</td>
+            <td class="soft">—</td>
+            <td class="soft">—</td>
+            <td id="tSum">0.0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      End area is πr<sup>2</sup> and side area is 2πrL, with P<sub>1</sub> = 15.0 Pa upstream, P<sub>2</sub> = 10.0 Pa downstream (only P<sub>1</sub> − P<sub>2</sub> = 5 Pa drives the flow) and shear τ = (r/2)|dP/dx| on the side. Axial force is Area × Stress (1 Pa·mm<sup>2</sup> = 1 μN), positive downstream, and the three faces sum to zero.
+    </p>
+  </div>
+
+  <div class="card plot-card">
+    <svg id="prof" viewBox="0 0 364 214" role="img" aria-label="Shear stress tau and axial velocity u plotted against radius r from axis to wall"></svg>
+    <div class="plot-copy">
+      <p>
+        Shear <span class="bl">τ(r)</span> rises linearly from zero on the <span class="gr">axis</span> to τ<sub>w</sub> at the wall, while integrating <span class="math">τ = −μ du/dr</span> with <span class="math">u(R) = 0</span> gives the parabolic velocity <span class="math">u(r) = (R<sup>2</sup> − r<sup>2</sup>)/(4μ) · |dP/dx|</span>.
+      </p>
+    </div>
+  </div>
+
+  <p class="data-line">
+    Example data (FLM TD3 Exercise 8): water at 20 °C (μ = 1.0 × 10<sup>−3</sup> Pa·s), pipe D = 10 mm (R = 5 mm), core length L = 100 mm, pressure gradient dP/dx = −50 Pa/m (P<sub>1</sub> − P<sub>2</sub> = 5 Pa over the core; u<sub>max</sub> = 0.313 m/s on the axis, τ<sub>w</sub> = 0.125 Pa at the wall).
+  </p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  const S2 = Math.SQRT1_2;
+
+  // ---------- Physical constants (FLM TD3 Exercise 8)
+  const PHYS = {
+    R_mm: 5.0,          // pipe radius [mm] (D = 10 mm)
+    L_mm: 100.0,        // core length [mm]
+    mu: 1.0e-3,         // dynamic viscosity [Pa·s]
+    dPdx: 50.0,         // |dP/dx| [Pa/m]
+    P2: 10.0,           // downstream reference gauge pressure [Pa]
+    P1: 15.0            // upstream gauge pressure [Pa] (P1 - P2 = 5 Pa over L = 0.1 m)
+  };
+  PHYS.tauW = (PHYS.R_mm * 1e-3 / 2) * PHYS.dPdx;                            // 0.125 Pa
+  PHYS.uMax = (Math.pow(PHYS.R_mm * 1e-3, 2) / (4 * PHYS.mu)) * PHYS.dPdx;   // 0.3125 -> 0.313 m/s
+
+  // Single source of truth for every number on the page
+  function stateAt(rMm) {
+    const r = Math.max(0, Math.min(PHYS.R_mm, rMm));
+    const rm = r * 1e-3;
+    const Rm = PHYS.R_mm * 1e-3;
+    const aEnd = Math.PI * r * r;                              // mm^2
+    const aSide = 2 * Math.PI * r * PHYS.L_mm;                 // mm^2
+    const tau = (rm / 2) * PHYS.dPdx;                          // Pa
+    const u = ((Rm * Rm - rm * rm) / (4 * PHYS.mu)) * PHYS.dPdx; // m/s
+    // 1 Pa * 1 mm^2 = 1 uN
+    const f1 = PHYS.P1 * aEnd;                                 // +uN
+    const f2 = -PHYS.P2 * aEnd;                                // -uN
+    const fP = f1 + f2;                                        // net pressure push (+uN)
+    const fShear = -tau * aSide;                               // viscous drag (-uN)
+    const fNet = f1 + f2 + fShear;                             // identically 0
+    // Round upstream/downstream ends to 0.1 uN symmetrically, then derive displayed
+    // net pressure and shear forces so the displayed rows always sum to 0.0 exactly.
+    const round10 = v => (v < 0 ? -1 : 1) * Math.round(Math.abs(v) * 10);
+    const f1_10 = round10(f1);
+    const f2_10 = round10(f2);
+    const fP_10 = f1_10 + f2_10;
+    const fShear_10 = -fP_10;
+    return {
+      r, frac: r / PHYS.R_mm, aEnd, aSide, tau, u,
+      f1, f2, fP, fShear, fNet,
+      f1Disp: f1_10 / 10,
+      f2Disp: f2_10 / 10,
+      fPDisp: fP_10 / 10,
+      fShearDisp: fShear_10 / 10,
+      fNetDisp: 0
+    };
+  }
+
+  // Formatting helpers
+  const minus = s => s.replace("-", "−");
+  function fmtSigned(v, dec) {
+    const abs = Math.abs(v);
+    if (abs < Math.pow(10, -dec) * 0.5) return (0).toFixed(dec);
+    return (v >= 0 ? "+" : "−") + abs.toFixed(dec);
+  }
+  function fmtTau(v, settled) {
+    if (settled) {
+      if (Math.abs(v) < 1e-6) return "0.000";
+      // Show 3 decimals when exact to 3 (e.g. 0.125), 4 decimals otherwise (e.g. 0.0625)
+      if (Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-5) return v.toFixed(3);
+    }
+    return v.toFixed(4);
+  }
+  function fmtArea(v, dec) { return v.toFixed(dec); }
+  function fmtU(v) { return Math.max(0, v).toFixed(3); }
+
+  // SVG DOM helpers
+  function el(parent, tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+  function setA(node, attrs) {
+    for (const k in attrs) node.setAttribute(k, attrs[k]);
+  }
+  const f1 = v => v.toFixed(1);
+  const pts = a => a.map(p => `${f1(p[0])},${f1(p[1])}`).join(" ");
+
+  // Cabinet projection factory: front face true shape, depth +z up-right at 45° and half scale
+  function makeProj(S) {
+    const K = S * 0.5 * S2;
+    const P = (x, y, z) => [x * S + z * K, -(y * S + z * K)];
+    P.S = S;
+    P.K = K;
+    return P;
+  }
+
+  // Geometric path builders (exact cabinet cylinder + 90-degree cutaway)
+  function barrelPath(P, rad, z0, z1) {
+    if (rad <= 1e-4) return "";
+    const Rpx = rad * P.S;
+    const t0T = P(-rad * S2, rad * S2, z0);
+    const t1T = P(-rad * S2, rad * S2, z1);
+    const t1B = P(rad * S2, -rad * S2, z1);
+    const t0B = P(rad * S2, -rad * S2, z0);
+    return `M${f1(t0T[0])} ${f1(t0T[1])} L${f1(t1T[0])} ${f1(t1T[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 1 ${f1(t1B[0])} ${f1(t1B[1])} L${f1(t0B[0])} ${f1(t0B[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 0 ${f1(t0T[0])} ${f1(t0T[1])} Z`;
+  }
+
+  function backArcPath(P, rad, z) {
+    if (rad <= 1e-4) return "";
+    const Rpx = rad * P.S;
+    const a = P(-rad * S2, rad * S2, z);
+    const b = P(rad * S2, -rad * S2, z);
+    return `M${f1(a[0])} ${f1(a[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 1 ${f1(b[0])} ${f1(b[1])}`;
+  }
+
+  function concaveTroughPath(P, rad, z0, z1) {
+    if (rad <= 1e-4) return "";
+    const Rpx = rad * P.S;
+    const t0T = P(-rad * S2, rad * S2, z0);
+    const t1T = P(-rad * S2, rad * S2, z1);
+    const t1B = P(rad * S2, -rad * S2, z1);
+    const t0B = P(rad * S2, -rad * S2, z0);
+    return `M${f1(t0T[0])} ${f1(t0T[1])} L${f1(t1T[0])} ${f1(t1T[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 0 ${f1(t1B[0])} ${f1(t1B[1])} L${f1(t0B[0])} ${f1(t0B[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 1 ${f1(t0T[0])} ${f1(t0T[1])} Z`;
+  }
+
+  function concaveBackArcPath(P, rad, z) {
+    if (rad <= 1e-4) return "";
+    const Rpx = rad * P.S;
+    const a = P(-rad * S2, rad * S2, z);
+    const b = P(rad * S2, -rad * S2, z);
+    return `M${f1(a[0])} ${f1(a[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 0 ${f1(b[0])} ${f1(b[1])}`;
+  }
+
+  function createFlowStreak(parent, pA, pB, rFrac, cfg) {
+    const uFrac = stateAt(rFrac * PHYS.R_mm).u / PHYS.uMax;
+    const period = cfg.period;
+    const dashLen = 1.5 + (period * 0.36) * uFrac;
+    const gapLen = period - dashLen;
+    const initShift = ((cfg.phaseBase || 4) + (period * 0.54) * uFrac) % period;
+    const attrs = {
+      x1: f1(pA[0]), y1: f1(pA[1]),
+      x2: f1(pB[0]), y2: f1(pB[1]),
+      stroke: cfg.stroke || "var(--streak)",
+      "stroke-width": cfg.width || 1.35,
+      "stroke-dasharray": `${dashLen.toFixed(1)} ${gapLen.toFixed(1)}`,
+      "stroke-dashoffset": (-initShift).toFixed(1),
+      class: uFrac > 0.04 ? `flow-streak ${cfg.cls}` : "flow-streak"
+    };
+    if (uFrac > 0.04) {
+      const dur = period / (cfg.vMax * uFrac);
+      const delay = -(initShift / period) * dur;
+      attrs.style = `animation-duration: ${dur.toFixed(2)}s; animation-delay: ${delay.toFixed(2)}s;`;
+    }
+    return el(parent, "line", attrs);
+  }
+
+  function cutawayArcTopPath(P, rad, z0, z1) {
+    const Rpx = rad * P.S;
+    const a0 = P(0, rad, z0), a1 = P(0, rad, z1);
+    const b1 = P(-rad * S2, rad * S2, z1), b0 = P(-rad * S2, rad * S2, z0);
+    return `M${f1(a0[0])} ${f1(a0[1])} L${f1(a1[0])} ${f1(a1[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 0 ${f1(b1[0])} ${f1(b1[1])} L${f1(b0[0])} ${f1(b0[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 1 ${f1(a0[0])} ${f1(a0[1])} Z`;
+  }
+
+  function cutawayArcBotPath(P, rad, z0, z1) {
+    const Rpx = rad * P.S;
+    const a0 = P(rad, 0, z0), a1 = P(rad, 0, z1);
+    const b1 = P(rad * S2, -rad * S2, z1), b0 = P(rad * S2, -rad * S2, z0);
+    return `M${f1(a0[0])} ${f1(a0[1])} L${f1(a1[0])} ${f1(a1[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 1 ${f1(b1[0])} ${f1(b1[1])} L${f1(b0[0])} ${f1(b0[1])} A${f1(Rpx)} ${f1(Rpx)} 0 0 0 ${f1(a0[0])} ${f1(a0[1])} Z`;
+  }
+
+  // 270-degree front annulus (theta 90 deg -> 360 deg CCW)
+  function frontRing270Path(P, rIn, rOut, z) {
+    if (rOut - rIn <= 1e-4) return "";
+    const Ro = rOut * P.S, Ri = rIn * P.S;
+    const oTop = P(0, rOut, z), oRight = P(rOut, 0, z);
+    if (rIn <= 1e-4) {
+      const c = P(0, 0, z);
+      return `M${f1(oTop[0])} ${f1(oTop[1])} A${f1(Ro)} ${f1(Ro)} 0 1 0 ${f1(oRight[0])} ${f1(oRight[1])} L${f1(c[0])} ${f1(c[1])} Z`;
+    }
+    const iRight = P(rIn, 0, z), iTop = P(0, rIn, z);
+    return `M${f1(oTop[0])} ${f1(oTop[1])} A${f1(Ro)} ${f1(Ro)} 0 1 0 ${f1(oRight[0])} ${f1(oRight[1])} L${f1(iRight[0])} ${f1(iRight[1])} A${f1(Ri)} ${f1(Ri)} 0 1 1 ${f1(iTop[0])} ${f1(iTop[1])} Z`;
+  }
+
+  // Crisp filled arrow path (shaft + triangular head, no marker scaling issues)
+  function arrowPath(ax, ay, bx, by, headLen, headHalfW) {
+    const dx = bx - ax, dy = by - ay;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return "";
+    const ux = dx / len, uy = dy / len;
+    const hl = Math.min(headLen, len * 0.55);
+    const hw = headHalfW * (hl / headLen);
+    const sx = bx - ux * hl, sy = by - uy * hl;
+    const px = -uy * hw, py = ux * hw;
+    return `M${f1(bx)} ${f1(by)} L${f1(sx + px)} ${f1(sy + py)} L${f1(sx - px)} ${f1(sy - py)} Z`;
+  }
+
+  function addSharedDefs(svg, prefix) {
+    const defs = el(svg, "defs");
+
+    // Pipe outer cylindrical shading (solid container, perpendicular to 45 deg axis)
+    const gPipe = el(defs, "linearGradient", { id: `${prefix}pipe`, x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+    el(gPipe, "stop", { offset: "0%", style: "stop-color: var(--pipe-hi)" });
+    el(gPipe, "stop", { offset: "45%", style: "stop-color: var(--pipe-mid)" });
+    el(gPipe, "stop", { offset: "100%", style: "stop-color: var(--pipe-lo)" });
+
+    // Pipe concave inner wall shading (visible behind the translucent fluid)
+    const gPipeIn = el(defs, "linearGradient", { id: `${prefix}pipe_in`, x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+    el(gPipeIn, "stop", { offset: "0%", style: "stop-color: var(--pipe-in-lo)" });
+    el(gPipeIn, "stop", { offset: "52%", style: "stop-color: var(--pipe-in-hi)" });
+    el(gPipeIn, "stop", { offset: "100%", style: "stop-color: var(--pipe-in-lo)" });
+
+    return defs;
+  }
+
+  // =========================================================================
+  // Build View 1: "Where the core is"
+  // =========================================================================
+  const R_WORLD = 1.0;
+  const R_OUT = 1.18;
+  const L_VIS = 3.2;
+
+  const v1 = document.getElementById("v1");
+  const P1 = makeProj(66);
+  addSharedDefs(v1, "v1_");
+
+  const V1 = {};
+  // Layer 1: Solid opaque pipe concave interior wall (behind all fluid)
+  el(v1, "path", { d: concaveTroughPath(P1, R_WORLD, 0, L_VIS), fill: "url(#v1_pipe_in)", stroke: "none" });
+  el(v1, "path", { d: concaveBackArcPath(P1, R_WORLD, L_VIS), fill: "none", stroke: "var(--pipe-edge)", "stroke-width": 0.9, opacity: 0.45 });
+
+  // Layer 2: Back water column tint + far edges visible through the translucent fluid
+  el(v1, "path", { d: concaveTroughPath(P1, R_WORLD, 0, L_VIS), fill: "var(--water-trough)", stroke: "none" });
+  V1.flBackOuter = el(v1, "path", { fill: "var(--water-back)", stroke: "none", opacity: 0.72 });
+
+  // Subtle flow streaks deep inside the lower-left water volume (visible through fluid)
+  const v1StreakCfg = { period: 30, vMax: 15.0, cls: "v1-s" };
+  const v1DeepGroup = el(v1, "g");
+  for (const ang of [180, 270]) {
+    const rad = ang * Math.PI / 180;
+    for (const s of [0.34, 0.68]) {
+      const rx = Math.cos(rad) * s * R_WORLD;
+      const ry = Math.sin(rad) * s * R_WORLD;
+      createFlowStreak(v1DeepGroup, P1(rx, ry, 0.08), P1(rx, ry, L_VIS - 0.08), s, {
+        ...v1StreakCfg, stroke: "var(--streak-soft)", width: 1.2, phaseBase: ang === 180 ? 9 : 16
+      });
+    }
+  }
+
+  // Green axis visible inside the translucent fluid & core
+  V1.axisBackHidden = el(v1, "line", { stroke: "var(--gr)", "stroke-width": 1.6, "stroke-dasharray": "4 4", opacity: 0.68 });
+  V1.axisCore = el(v1, "line", { stroke: "var(--gr)", "stroke-width": 1.65, "stroke-dasharray": "4 3.5", opacity: 0.78 });
+
+  // Layer 3: Imaginary core volume (same water tint, a little denser, flat & see-through)
+  const p1BackC = P1(0, 0, L_VIS);
+  V1.coreBackFill = el(v1, "circle", { cx: f1(p1BackC[0]), cy: f1(p1BackC[1]), r: 0, fill: "var(--or-wash-back)", stroke: "var(--or)", "stroke-width": 1.1, "stroke-dasharray": "3.5 2.5", opacity: 0.65 });
+  V1.coreBarrel = el(v1, "path", { fill: "var(--water-core)", stroke: "none" });
+
+  // Layer 4: Outer translucent fluid cutaway planes + front 270-deg fluid ring (no solid stroke under dashed core rims)
+  V1.flCutV = el(v1, "polygon", { fill: "var(--water-cut-v)", stroke: "none" });
+  V1.flCutH = el(v1, "polygon", { fill: "var(--water-cut-h)", stroke: "none" });
+  V1.flFront = el(v1, "path", { fill: "var(--water-front)", stroke: "none" });
+  // Subtle front & back radial cut edges of the outer water cutaway
+  V1.flEdgeFV = el(v1, "line", { stroke: "var(--water-edge)", "stroke-width": 0.9 });
+  V1.flEdgeFH = el(v1, "line", { stroke: "var(--water-edge)", "stroke-width": 0.9 });
+  V1.flEdgeBV = el(v1, "line", { stroke: "var(--water-edge)", "stroke-width": 0.85, opacity: 0.75 });
+  V1.flEdgeBH = el(v1, "line", { stroke: "var(--water-edge)", "stroke-width": 0.85, opacity: 0.75 });
+
+  // Flow streaks across BOTH cutaway planes (continuous from near-axis through core to wall: parabolic u(r)!)
+  const v1CutStreaks = el(v1, "g");
+  const V1_R_FRACS = [0.14, 0.30, 0.46, 0.62, 0.78, 0.91, 0.98];
+  for (const s of V1_R_FRACS) {
+    // Vertical cutaway plane (x = 0, y = s*R)
+    createFlowStreak(v1CutStreaks, P1(0, s * R_WORLD, 0.06), P1(0, s * R_WORLD, L_VIS - 0.06), s, {
+      ...v1StreakCfg, stroke: "var(--streak)", width: 1.35, phaseBase: 4
+    });
+    // Horizontal cutaway plane (y = 0, x = s*R)
+    createFlowStreak(v1CutStreaks, P1(s * R_WORLD, 0, 0.06), P1(s * R_WORLD, 0, L_VIS - 0.06), s, {
+      ...v1StreakCfg, stroke: "var(--streak)", width: 1.35, phaseBase: 4
+    });
+  }
+
+  // Layer 5: Imaginary core dashed boundary lines + flat translucent orange front end face
+  V1.coreSideTop = el(v1, "line", { stroke: "var(--bl)", "stroke-width": 1.4, "stroke-dasharray": "4.5 3", opacity: 0.94 });
+  V1.coreSideBot = el(v1, "line", { stroke: "var(--bl)", "stroke-width": 1.4, "stroke-dasharray": "4.5 3", opacity: 0.94 });
+  V1.coreFront = el(v1, "circle", { cx: 0, cy: 0, r: 0, fill: "var(--or-wash)", stroke: "none" });
+
+  // Layer 6: Stationary solid opaque pipe wall exterior, cutaway wall faces & front rim (the ONLY solid!)
+  el(v1, "path", { d: cutawayArcTopPath(P1, R_OUT, 0, L_VIS), fill: "url(#v1_pipe)", stroke: "var(--pipe-edge)", "stroke-width": 1.15, "stroke-linejoin": "round" });
+  el(v1, "path", { d: cutawayArcBotPath(P1, R_OUT, 0, L_VIS), fill: "url(#v1_pipe)", stroke: "var(--pipe-edge)", "stroke-width": 1.15, "stroke-linejoin": "round" });
+  el(v1, "polygon", {
+    points: pts([P1(0, R_WORLD, 0), P1(0, R_OUT, 0), P1(0, R_OUT, L_VIS), P1(0, R_WORLD, L_VIS)]),
+    fill: "var(--pipe-cut-v)", stroke: "var(--pipe-edge)", "stroke-width": 1.1, "stroke-linejoin": "round"
+  });
+  el(v1, "polygon", {
+    points: pts([P1(R_WORLD, 0, 0), P1(R_OUT, 0, 0), P1(R_OUT, 0, L_VIS), P1(R_WORLD, 0, L_VIS)]),
+    fill: "var(--pipe-cut-h)", stroke: "var(--pipe-edge)", "stroke-width": 1.1, "stroke-linejoin": "round"
+  });
+  el(v1, "path", { d: frontRing270Path(P1, R_WORLD, R_OUT, 0), fill: "var(--pipe-front)", stroke: "var(--pipe-edge)", "stroke-width": 1.2, "stroke-linejoin": "round" });
+  // Dashed orange front core rim sits cleanly on top (slightly inset at r = R so it reads clearly inside the solid pipe wall)
+  V1.coreFrontRim = el(v1, "circle", { cx: 0, cy: 0, r: 0, fill: "none", stroke: "var(--or)", "stroke-width": 1.6, "stroke-dasharray": "4.5 3" });
+
+  // Layer 7: Green axis emerging cleanly out front and back
+  const axBackEnd = P1(0, 0, L_VIS + 3.0);
+  V1.axisBackVis = el(v1, "line", { stroke: "var(--gr)", "stroke-width": 1.9, "stroke-linecap": "round" });
+  const axFrontEnd = P1(0, 0, -1.75);
+  el(v1, "line", { x1: 0, y1: 0, x2: f1(axFrontEnd[0]), y2: f1(axFrontEnd[1]), stroke: "var(--gr)", "stroke-width": 1.9, "stroke-linecap": "round" });
+  el(v1, "circle", { cx: 0, cy: 0, r: 3.1, fill: "var(--gr)", stroke: "var(--panel)", "stroke-width": 1.3 });
+  el(v1, "text", { x: f1(axBackEnd[0] + 6), y: f1(axBackEnd[1]), fill: "var(--gr)", class: "lbl", "dominant-baseline": "middle" }, "axis");
+
+  // Layer 5: Fixed annotations (R, flow, L, P1, P2) in dedicated non-colliding lanes
+  // Lane: Upper-left R = 5 mm dimension (y: 0 -> +R)
+  const xDim = -R_OUT * P1.S - 22;
+  el(v1, "line", { x1: 0, y1: 0, x2: f1(xDim - 5), y2: 0, stroke: "var(--soft)", "stroke-width": 0.9, "stroke-dasharray": "3 3", opacity: 0.7 });
+  el(v1, "line", { x1: 0, y1: f1(-R_WORLD * P1.S), x2: f1(xDim - 5), y2: f1(-R_WORLD * P1.S), stroke: "var(--soft)", "stroke-width": 0.9, "stroke-dasharray": "3 3", opacity: 0.7 });
+  el(v1, "line", { x1: f1(xDim), y1: 0, x2: f1(xDim), y2: f1(-R_WORLD * P1.S), stroke: "var(--soft)", "stroke-width": 1.3 });
+  el(v1, "line", { x1: f1(xDim - 4), y1: 0, x2: f1(xDim + 4), y2: 0, stroke: "var(--soft)", "stroke-width": 1.3 });
+  el(v1, "line", { x1: f1(xDim - 4), y1: f1(-R_WORLD * P1.S), x2: f1(xDim + 4), y2: f1(-R_WORLD * P1.S), stroke: "var(--soft)", "stroke-width": 1.3 });
+  el(v1, "text", { x: f1(xDim - 8), y: f1(-R_WORLD * P1.S * 0.5), fill: "var(--soft)", class: "sm", "text-anchor": "end", "dominant-baseline": "middle" }, "R = 5 mm");
+
+  // Lane: Lower-left dynamic r dimension (y: 0 -> -r)
+  V1.rWit = el(v1, "line", { stroke: "var(--or)", "stroke-width": 1.0, "stroke-dasharray": "3 3" });
+  V1.rDimLine = el(v1, "line", { x1: f1(xDim), y1: 0, x2: f1(xDim), y2: 0, stroke: "var(--or)", "stroke-width": 2.0, "stroke-linecap": "round" });
+  V1.rTick0 = el(v1, "line", { x1: f1(xDim - 4.5), y1: 0, x2: f1(xDim + 4.5), y2: 0, stroke: "var(--or)", "stroke-width": 1.8 });
+  V1.rTick1 = el(v1, "line", { x1: f1(xDim - 4.5), y1: 0, x2: f1(xDim + 4.5), y2: 0, stroke: "var(--or)", "stroke-width": 1.8 });
+  V1.rLbl = el(v1, "text", { x: f1(xDim - 8), y: 20, fill: "var(--or)", class: "lbl", "text-anchor": "end", "dominant-baseline": "middle" }, "r = 2.50");
+
+  // Lane: Top-left flow arrow (parallel to axis, strictly above outer barrel)
+  const flA = P1(-0.88, 1.48, 0.25), flB = P1(-0.88, 1.48, 2.35);
+  el(v1, "line", { x1: f1(flA[0]), y1: f1(flA[1]), x2: f1(flB[0] - 4), y2: f1(flB[1] + 4), stroke: "var(--fg)", "stroke-width": 1.8, "stroke-linecap": "round" });
+  el(v1, "path", { d: arrowPath(flA[0], flA[1], flB[0], flB[1], 8.5, 4.2), fill: "var(--fg)" });
+  el(v1, "text", { x: f1((flA[0] + flB[0]) / 2 - 12), y: f1((flA[1] + flB[1]) / 2 - 13), fill: "var(--fg)", class: "lbl", "text-anchor": "end", "dominant-baseline": "middle" }, "flow");
+
+  // Lane: Bottom-right L = 100 mm dimension along outer barrel
+  const lOff = 21;
+  const lA0 = P1(R_OUT * S2, -R_OUT * S2, 0), lB0 = P1(R_OUT * S2, -R_OUT * S2, L_VIS);
+  const lA = [lA0[0] + lOff * S2, lA0[1] + lOff * S2];
+  const lB = [lB0[0] + lOff * S2, lB0[1] + lOff * S2];
+  el(v1, "line", { x1: f1(lA0[0] + 4), y1: f1(lA0[1] + 4), x2: f1(lA[0] + 3), y2: f1(lA[1] + 3), stroke: "var(--soft)", "stroke-width": 0.9 });
+  el(v1, "line", { x1: f1(lB0[0] + 4), y1: f1(lB0[1] + 4), x2: f1(lB[0] + 3), y2: f1(lB[1] + 3), stroke: "var(--soft)", "stroke-width": 0.9 });
+  el(v1, "line", { x1: f1(lA[0]), y1: f1(lA[1]), x2: f1(lB[0]), y2: f1(lB[1]), stroke: "var(--soft)", "stroke-width": 1.25 });
+  el(v1, "text", { x: f1((lA[0] + lB[0]) / 2 + 12), y: f1((lA[1] + lB[1]) / 2 + 14), fill: "var(--soft)", class: "sm", "text-anchor": "start", "dominant-baseline": "middle" }, "L = 100 mm");
+
+  // Lane: P1 (high) below front face, P2 (low) beside back face
+  const p1Txt = el(v1, "text", { x: 0, y: f1(R_OUT * P1.S + 26), fill: "var(--or)", class: "lbl", "text-anchor": "middle", "dominant-baseline": "middle" });
+  p1Txt.appendChild(document.createTextNode("P"));
+  el(p1Txt, "tspan", { dy: "3", "font-size": "9.5" }, "1");
+  el(p1Txt, "tspan", { dy: "-3" }, " = 15 Pa (high)");
+
+  const p2Pos = P1(R_OUT + 0.14, 0.02, L_VIS);
+  const p2Txt = el(v1, "text", { x: f1(p2Pos[0] + 4), y: f1(p2Pos[1]), fill: "var(--or)", class: "lbl", "text-anchor": "start", "dominant-baseline": "middle" });
+  p2Txt.appendChild(document.createTextNode("P"));
+  el(p2Txt, "tspan", { dy: "3", "font-size": "9.5" }, "2");
+  el(p2Txt, "tspan", { dy: "-3" }, " = 10 Pa");
+  el(v1, "text", { x: f1(p2Pos[0] + 4), y: f1(p2Pos[1] + 15), fill: "var(--soft)", class: "sm", "text-anchor": "start", "dominant-baseline": "middle" }, "(low)");
+
+  // =========================================================================
+  // Build View 2: "Pull the core out"
+  // =========================================================================
+  const v2 = document.getElementById("v2");
+  const P2 = makeProj(45);
+  const PULL_MAX = 9.0;
+  addSharedDefs(v2, "v2_");
+
+  const V2 = {};
+  // Layer 1: Stationary solid pipe concave inner wall (behind outer fluid sleeve)
+  el(v2, "path", { d: concaveTroughPath(P2, R_WORLD, 0, L_VIS), fill: "url(#v2_pipe_in)", stroke: "none" });
+  el(v2, "path", { d: concaveBackArcPath(P2, R_WORLD, L_VIS), fill: "none", stroke: "var(--pipe-edge)", "stroke-width": 0.85, opacity: 0.45 });
+
+  // Outer translucent fluid sleeve inside the stationary pipe (no solid stroke under dashed ghost rim)
+  V2.flTrough = el(v2, "path", { d: concaveTroughPath(P2, R_WORLD, 0, L_VIS), fill: "var(--water-trough)", stroke: "none" });
+  V2.flBackOuter = el(v2, "path", { fill: "var(--water-back)", stroke: "none", opacity: 0.72 });
+  V2.flCutV = el(v2, "polygon", { fill: "var(--water-cut-v)", stroke: "none" });
+  V2.flCutH = el(v2, "polygon", { fill: "var(--water-cut-h)", stroke: "none" });
+  V2.flFront = el(v2, "path", { fill: "var(--water-front)", stroke: "none" });
+  V2.flEdgeFV = el(v2, "line", { stroke: "var(--water-edge)", "stroke-width": 0.85 });
+  V2.flEdgeFH = el(v2, "line", { stroke: "var(--water-edge)", "stroke-width": 0.85 });
+  V2.flEdgeBV = el(v2, "line", { stroke: "var(--water-edge)", "stroke-width": 0.8, opacity: 0.7 });
+  V2.flEdgeBH = el(v2, "line", { stroke: "var(--water-edge)", "stroke-width": 0.8, opacity: 0.7 });
+
+  // Outer-sleeve flow streaks on View 2 pipe cutaway planes (visible for rho > r)
+  const v2StreakCfg = { period: 24, vMax: 11.0, cls: "v2-s" };
+  V2.pipeStreaks = [];
+  const v2PipeStreakGroup = el(v2, "g");
+  for (const s of [0.16, 0.36, 0.56, 0.76, 0.92]) {
+    V2.pipeStreaks.push({
+      s,
+      node: createFlowStreak(v2PipeStreakGroup, P2(0, s * R_WORLD, 0.08), P2(0, s * R_WORLD, L_VIS - 0.08), s, {
+        ...v2StreakCfg, stroke: "var(--streak)", width: 1.15, phaseBase: 3
+      })
+    });
+    V2.pipeStreaks.push({
+      s,
+      node: createFlowStreak(v2PipeStreakGroup, P2(s * R_WORLD, 0, 0.08), P2(s * R_WORLD, 0, L_VIS - 0.08), s, {
+        ...v2StreakCfg, stroke: "var(--streak)", width: 1.15, phaseBase: 3
+      })
+    });
+  }
+
+  // Stationary solid pipe wall exterior, cutaway wall faces & front rim (opaque)
+  el(v2, "path", { d: cutawayArcTopPath(P2, R_OUT, 0, L_VIS), fill: "url(#v2_pipe)", stroke: "var(--pipe-edge)", "stroke-width": 1.05, "stroke-linejoin": "round" });
+  el(v2, "path", { d: cutawayArcBotPath(P2, R_OUT, 0, L_VIS), fill: "url(#v2_pipe)", stroke: "var(--pipe-edge)", "stroke-width": 1.05, "stroke-linejoin": "round" });
+  el(v2, "polygon", {
+    points: pts([P2(0, R_WORLD, 0), P2(0, R_OUT, 0), P2(0, R_OUT, L_VIS), P2(0, R_WORLD, L_VIS)]),
+    fill: "var(--pipe-cut-v)", stroke: "var(--pipe-edge)", "stroke-width": 1.0, "stroke-linejoin": "round"
+  });
+  el(v2, "polygon", {
+    points: pts([P2(R_WORLD, 0, 0), P2(R_OUT, 0, 0), P2(R_OUT, 0, L_VIS), P2(R_WORLD, 0, L_VIS)]),
+    fill: "var(--pipe-cut-h)", stroke: "var(--pipe-edge)", "stroke-width": 1.0, "stroke-linejoin": "round"
+  });
+  el(v2, "path", { d: frontRing270Path(P2, R_WORLD, R_OUT, 0), fill: "var(--pipe-front)", stroke: "var(--pipe-edge)", "stroke-width": 1.1, "stroke-linejoin": "round" });
+
+  // Dashed outline where the core was inside the pipe
+  V2.ghostGroup = el(v2, "g", { opacity: 0.9 });
+  V2.ghostBackCircle = el(V2.ghostGroup, "circle", { cx: f1(P2(0, 0, L_VIS)[0]), cy: f1(P2(0, 0, L_VIS)[1]), r: 0, fill: "none", stroke: "var(--fg)", "stroke-width": 1.15, "stroke-dasharray": "3.5 3", opacity: 0.55 });
+  V2.ghostTopLine = el(V2.ghostGroup, "line", { stroke: "var(--fg)", "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0.65 });
+  V2.ghostBotLine = el(V2.ghostGroup, "line", { stroke: "var(--fg)", "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0.65 });
+  V2.ghostFront = el(V2.ghostGroup, "circle", { cx: 0, cy: 0, r: 0, fill: "none", stroke: "var(--fg)", "stroke-width": 1.35, "stroke-dasharray": "4 3", opacity: 0.72 });
+
+  // Green axis through pipe and all the way down through the slid-out core
+  const v2AxBack = P2(0, 0, L_VIS + 2.6);
+  el(v2, "line", { x1: 0, y1: 0, x2: f1(v2AxBack[0]), y2: f1(v2AxBack[1]), stroke: "var(--gr)", "stroke-width": 1.7, "stroke-dasharray": "4 4", opacity: 0.8 });
+  const v2AxOut0 = P2(0, 0, L_VIS + 0.5);
+  el(v2, "line", { x1: f1(v2AxOut0[0]), y1: f1(v2AxOut0[1]), x2: f1(v2AxBack[0]), y2: f1(v2AxBack[1]), stroke: "var(--gr)", "stroke-width": 1.75, "stroke-linecap": "round" });
+  el(v2, "text", { x: f1(v2AxBack[0] + 6), y: f1(v2AxBack[1]), fill: "var(--gr)", class: "lbl", "dominant-baseline": "middle" }, "axis");
+
+  // "was here" subtle annotation above-left of pipe
+  V2.wasHereTxt = el(v2, "text", { x: -20, y: -92, fill: "var(--soft)", class: "sm", "text-anchor": "end", "dominant-baseline": "middle" }, "was here");
+  V2.wasHereLeader = el(v2, "line", { x1: -16, y1: -89, x2: 14, y2: -30, stroke: "var(--soft)", "stroke-width": 1.0, "stroke-dasharray": "2 3", opacity: 0.8 });
+
+  // Slide guide lines connecting ghost outline to pulled-out core
+  V2.guideTop = el(v2, "line", { stroke: "var(--soft)", "stroke-width": 1.0, "stroke-dasharray": "3 4", opacity: 0.65 });
+  V2.guideBot = el(v2, "line", { stroke: "var(--soft)", "stroke-width": 1.0, "stroke-dasharray": "3 4", opacity: 0.65 });
+  V2.axisMid = el(v2, "line", { stroke: "var(--gr)", "stroke-width": 1.55, "stroke-dasharray": "4 4", opacity: 0.78 });
+
+  // Layer 2: Downstream pressure P2 arrows (between pipe and core back end, pointing down-left)
+  V2.p2Group = el(v2, "g");
+  V2.p2Arrows = [];
+  for (let i = 0; i < 3; i++) {
+    V2.p2Arrows.push({
+      shaft: el(V2.p2Group, "line", { stroke: "var(--or)", "stroke-width": 2.2, "stroke-linecap": "round" }),
+      head: el(V2.p2Group, "path", { fill: "var(--or)" })
+    });
+  }
+
+  // Layer 3: The slid-out imaginary water cylinder (translucent, dashed outline, flowing streaks)
+  V2.coreGroup = el(v2, "g");
+  V2.coreBackFill = el(V2.coreGroup, "circle", { fill: "var(--or-wash-back)", stroke: "var(--or)", "stroke-width": 1.2, "stroke-dasharray": "4 2.8", opacity: 0.75 });
+  V2.coreBarrel = el(V2.coreGroup, "path", { fill: "var(--water-core)", stroke: "none" });
+  // Flow streaks inside the pulled-out water core (fixed physical radii, speeds follow u(r))
+  V2.coreStreaks = [];
+  const v2CoreStreakGroup = el(V2.coreGroup, "g");
+  const V2_CORE_STREAK_SPECS = [
+    { s: 0.05, ang: 135, phase: 4 },
+    { s: 0.20, ang: 135, phase: 11 },
+    { s: 0.20, ang: -45, phase: 5 },
+    { s: 0.40, ang: 135, phase: 7 },
+    { s: 0.40, ang: -45, phase: 14 },
+    { s: 0.60, ang: 135, phase: 10 },
+    { s: 0.60, ang: -45, phase: 3 },
+    { s: 0.78, ang: 135, phase: 6 },
+    { s: 0.78, ang: -45, phase: 13 },
+    { s: 0.92, ang: 135, phase: 8 },
+    { s: 0.92, ang: -45, phase: 15 }
+  ];
+  for (const sp of V2_CORE_STREAK_SPECS) {
+    const rad = sp.ang * Math.PI / 180;
+    const ox = Math.cos(rad) * sp.s * R_WORLD;
+    const oy = Math.sin(rad) * sp.s * R_WORLD;
+    V2.coreStreaks.push({
+      s: sp.s, ox, oy,
+      node: createFlowStreak(v2CoreStreakGroup, [0, 0], [0, 0], sp.s, {
+        ...v2StreakCfg, stroke: "var(--streak)", width: 1.2, phaseBase: sp.phase
+      })
+    });
+  }
+  V2.coreSideTop = el(V2.coreGroup, "line", { stroke: "var(--bl)", "stroke-width": 1.35, "stroke-dasharray": "4.5 3", opacity: 0.95 });
+  V2.coreSideBot = el(V2.coreGroup, "line", { stroke: "var(--bl)", "stroke-width": 1.35, "stroke-dasharray": "4.5 3", opacity: 0.95 });
+  V2.coreFront = el(V2.coreGroup, "circle", { fill: "var(--or-wash)", stroke: "var(--or)", "stroke-width": 1.5, "stroke-dasharray": "4.5 3" });
+  V2.coreAxisDot = el(V2.coreGroup, "circle", { r: 2.6, fill: "var(--gr)", stroke: "var(--panel)", "stroke-width": 1.1 });
+
+  // Layer 4: Blue viscous shear arrows along the cylindrical side (all crisp blue with panel halo over translucent water!)
+  V2.shearGroup = el(v2, "g");
+  V2.shearArrows = [];
+  for (let i = 0; i < 3; i++) {
+    V2.shearArrows.push({
+      halo: el(V2.shearGroup, "line", { stroke: "var(--panel)", "stroke-width": 4.2, "stroke-linecap": "round", opacity: 0.80 }),
+      shaft: el(V2.shearGroup, "line", { stroke: "var(--bl)", "stroke-width": 2.3, "stroke-linecap": "round" }),
+      head: el(V2.shearGroup, "path", { fill: "var(--bl)", stroke: "var(--panel)", "stroke-width": 0.75, "stroke-linejoin": "round" })
+    });
+  }
+
+  // Layer 5: Upstream pressure P1 arrows (front-left, pointing up-right into the orange front face!)
+  V2.p1Group = el(v2, "g");
+  V2.p1Arrows = [];
+  for (let i = 0; i < 3; i++) {
+    V2.p1Arrows.push({
+      halo: el(V2.p1Group, "line", { stroke: "var(--panel)", "stroke-width": 4.4, "stroke-linecap": "round", opacity: 0.72 }),
+      shaft: el(V2.p1Group, "line", { stroke: "var(--or)", "stroke-width": 2.3, "stroke-linecap": "round" }),
+      head: el(V2.p1Group, "path", { fill: "var(--or)", stroke: "var(--panel)", "stroke-width": 0.75, "stroke-linejoin": "round" })
+    });
+  }
+
+  // Layer 6: Force labels in dedicated non-colliding quadrant lanes
+  V2.labelsGroup = el(v2, "g");
+
+  // Lane B (top-left): Shear drag label + blue leader
+  V2.tauLeader = el(V2.labelsGroup, "line", { stroke: "var(--bl)", "stroke-width": 1.2 });
+  V2.tauDot = el(V2.labelsGroup, "circle", { r: 2.6, fill: "var(--panel)", stroke: "var(--bl)", "stroke-width": 1.4 });
+  el(V2.labelsGroup, "text", { x: -232, y: 16, fill: "var(--bl)", class: "lbl" }, "τ · 2πrL");
+  V2.tauForceTxt = el(V2.labelsGroup, "text", { x: -232, y: 33, fill: "var(--bl)", class: "num" }, "−98.2 μN");
+
+  // Lane C (bottom-right): Downstream P2 label + orange leader
+  V2.p2Leader = el(V2.labelsGroup, "line", { stroke: "var(--or)", "stroke-width": 1.2 });
+  V2.p2Dot = el(V2.labelsGroup, "circle", { r: 2.6, fill: "var(--panel)", stroke: "var(--or)", "stroke-width": 1.4 });
+  const p2Lab = el(V2.labelsGroup, "text", { x: 16, y: 112, fill: "var(--or)", class: "lbl" });
+  p2Lab.appendChild(document.createTextNode("P"));
+  el(p2Lab, "tspan", { dy: "3", "font-size": "9.5" }, "2");
+  el(p2Lab, "tspan", { dy: "-3" }, " · πr²");
+  V2.p2ForceTxt = el(V2.labelsGroup, "text", { x: 16, y: 129, fill: "var(--or)", class: "num" }, "−196.3 μN");
+
+  // Lane A (bottom-left): Upstream P1 label + orange leader
+  V2.p1Leader = el(V2.labelsGroup, "line", { stroke: "var(--or)", "stroke-width": 1.2 });
+  V2.p1Dot = el(V2.labelsGroup, "circle", { r: 2.6, fill: "var(--panel)", stroke: "var(--or)", "stroke-width": 1.4 });
+  const p1Lab = el(V2.labelsGroup, "text", { x: -108, y: 202, fill: "var(--or)", class: "lbl" });
+  p1Lab.appendChild(document.createTextNode("P"));
+  el(p1Lab, "tspan", { dy: "3", "font-size": "9.5" }, "1");
+  el(p1Lab, "tspan", { dy: "-3" }, " · πr²");
+  V2.p1ForceTxt = el(V2.labelsGroup, "text", { x: -108, y: 218, fill: "var(--or)", class: "num" }, "+294.5 μN");
+
+  // =========================================================================
+  // Build Plot: tau(r) straight line and u(r) parabola against r
+  // =========================================================================
+  const prof = document.getElementById("prof");
+  const PL = { x0: 46, x1: 316, y0: 174, y1: 44 };
+  const pX = r => PL.x0 + (r / PHYS.R_mm) * (PL.x1 - PL.x0);
+  const pYtau = tau => PL.y0 - (tau / PHYS.tauW) * (PL.y0 - PL.y1);
+  const pYu = u => PL.y0 - (u / PHYS.uMax) * (PL.y0 - PL.y1);
+
+  const pDefs = el(prof, "defs");
+  const gTauArea = el(pDefs, "linearGradient", { id: "pTauArea", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+  el(gTauArea, "stop", { offset: "0%", style: "stop-color: var(--bl); stop-opacity: 0.16" });
+  el(gTauArea, "stop", { offset: "100%", style: "stop-color: var(--bl); stop-opacity: 0.01" });
+
+  // Plot header legend
+  el(prof, "circle", { cx: 10, cy: 14, r: 4, fill: "var(--bl)" });
+  el(prof, "text", { x: 19, y: 14, fill: "var(--bl)", class: "lbl", "dominant-baseline": "middle" }, "τ(r)  linear");
+  el(prof, "circle", { cx: 184, cy: 14, r: 4, fill: "var(--fg)" });
+  el(prof, "text", { x: 193, y: 14, fill: "var(--fg)", class: "lbl", "dominant-baseline": "middle" }, "u(r)  parabolic");
+
+  // Subtle horizontal grid lines (0, 50%, 100%)
+  for (const frac of [0.5, 1.0]) {
+    const gy = PL.y0 - frac * (PL.y0 - PL.y1);
+    el(prof, "line", { x1: PL.x0, y1: f1(gy), x2: PL.x1, y2: f1(gy), stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": frac === 1 ? "" : "3 3" });
+  }
+  // Vertical axis lines (left = tau, right = u) and bottom r-axis
+  el(prof, "line", { x1: PL.x0, y1: PL.y1, x2: PL.x0, y2: PL.y0, stroke: "var(--gr)", "stroke-width": 1.6, "stroke-dasharray": "3 3" });
+  el(prof, "line", { x1: PL.x1, y1: PL.y1, x2: PL.x1, y2: PL.y0, stroke: "var(--line-strong)", "stroke-width": 1.1 });
+  el(prof, "line", { x1: PL.x0, y1: PL.y0, x2: PL.x1, y2: PL.y0, stroke: "var(--line-strong)", "stroke-width": 1.2 });
+
+  // Left y-axis ticks (tau, blue)
+  el(prof, "text", { x: PL.x0 - 6, y: PL.y1, fill: "var(--bl)", class: "sm", "text-anchor": "end", "dominant-baseline": "middle" }, "0.125");
+  el(prof, "text", { x: PL.x0 - 6, y: PL.y1 + 13, fill: "var(--bl)", class: "sm", "text-anchor": "end", "dominant-baseline": "middle", opacity: 0.78 }, "Pa");
+  el(prof, "text", { x: PL.x0 - 6, y: PL.y0, fill: "var(--soft)", class: "sm", "text-anchor": "end", "dominant-baseline": "middle" }, "0");
+
+  // Right y-axis ticks (u, fg)
+  el(prof, "text", { x: PL.x1 + 6, y: PL.y1, fill: "var(--fg)", class: "sm", "text-anchor": "start", "dominant-baseline": "middle" }, "0.313");
+  el(prof, "text", { x: PL.x1 + 6, y: PL.y1 + 13, fill: "var(--soft)", class: "sm", "text-anchor": "start", "dominant-baseline": "middle" }, "m/s");
+  el(prof, "text", { x: PL.x1 + 6, y: PL.y0, fill: "var(--soft)", class: "sm", "text-anchor": "start", "dominant-baseline": "middle" }, "0");
+
+  // Bottom x-axis ticks (r)
+  el(prof, "text", { x: PL.x0, y: PL.y0 + 16, fill: "var(--gr)", class: "lbl", "text-anchor": "middle" }, "axis (0)");
+  el(prof, "text", { x: (PL.x0 + PL.x1) / 2, y: PL.y0 + 16, fill: "var(--soft)", class: "sm", "text-anchor": "middle" }, "R/2");
+  el(prof, "text", { x: PL.x1, y: PL.y0 + 16, fill: "var(--fg)", class: "lbl", "text-anchor": "middle" }, "wall (R)");
+  el(prof, "text", { x: (PL.x0 + PL.x1) / 2, y: PL.y0 + 31, fill: "var(--soft)", class: "sm", "text-anchor": "middle" }, "radius r");
+
+  // Curves: tau(r) area + straight line, u(r) parabola
+  let dTau = "", dU = "";
+  const N_CURVE = 80;
+  for (let i = 0; i <= N_CURVE; i++) {
+    const rr = PHYS.R_mm * (i / N_CURVE);
+    const st = stateAt(rr);
+    const x = f1(pX(rr));
+    dTau += (i ? "L" : "M") + `${x} ${f1(pYtau(st.tau))}`;
+    dU += (i ? "L" : "M") + `${x} ${f1(pYu(st.u))}`;
+  }
+  el(prof, "path", { d: `${dTau} L${PL.x1} ${PL.y0} L${PL.x0} ${PL.y0} Z`, fill: "url(#pTauArea)" });
+  el(prof, "path", { d: dU, fill: "none", stroke: "var(--fg)", "stroke-width": 2.1, "stroke-linecap": "round" });
+  el(prof, "path", { d: dTau, fill: "none", stroke: "var(--bl)", "stroke-width": 2.3, "stroke-linecap": "round" });
+
+  // Dynamic plot cursor + dots + non-colliding tags
+  const PL_EL = {
+    guide: el(prof, "line", { y1: PL.y1, y2: PL.y0, stroke: "var(--soft)", "stroke-width": 1.15, "stroke-dasharray": "3 3" }),
+    dotU: el(prof, "circle", { r: 5.0, fill: "var(--fg)", stroke: "var(--panel)", "stroke-width": 2.0 }),
+    dotTau: el(prof, "circle", { r: 5.2, fill: "var(--bl)", stroke: "var(--panel)", "stroke-width": 2.0 }),
+    tagU: el(prof, "text", { fill: "var(--fg)", class: "num", "dominant-baseline": "middle" }),
+    tagTau: el(prof, "text", { fill: "var(--bl)", class: "num", "dominant-baseline": "middle" })
+  };
+
+  // =========================================================================
+  // Cached DOM references for live numerals and controls
+  // =========================================================================
+  const DOM = {
+    slider: document.getElementById("r"),
+    rlab: document.getElementById("rlab"),
+    fpVal: document.getElementById("fpVal"),
+    tauDefVal: document.getElementById("tauDefVal"),
+    tA1: document.getElementById("tA1"),
+    tS1: document.getElementById("tS1"),
+    tF1: document.getElementById("tF1"),
+    tA2: document.getElementById("tA2"),
+    tS2: document.getElementById("tS2"),
+    tF2: document.getElementById("tF2"),
+    tAs: document.getElementById("tAs"),
+    tSs: document.getElementById("tSs"),
+    tFs: document.getElementById("tFs"),
+    tSum: document.getElementById("tSum"),
+    presets: Array.from(document.querySelectorAll(".presets button[data-r]"))
+  };
+
+  // Collision-free 2D tag placement for plot curves
+  const PL_W = PL.x1 - PL.x0;
+  const PL_H = PL.y0 - PL.y1;
+  const yTauAtX = x => PL.y0 - ((x - PL.x0) / PL_W) * PL_H;
+  const yUAtX = x => {
+    const s = (x - PL.x0) / PL_W;
+    return PL.y0 - (1 - s * s) * PL_H;
+  };
+  function tagBox(x, y, anchor, w, hh = 6.0) {
+    const xL = anchor === "start" ? x : (anchor === "end" ? x - w : x - w * 0.5);
+    const xR = xL + w;
+    return [xL, y - hh, xR, y + hh];
+  }
+  function distPtBox(px, py, b) {
+    const dx = Math.max(b[0] - px, 0, px - b[2]);
+    const dy = Math.max(b[1] - py, 0, py - b[3]);
+    return Math.hypot(dx, dy);
+  }
+  function scoreTag(x, y, anchor, w, dotX, dotY, othX, othY) {
+    const b = tagBox(x, y, anchor, w);
+    const [xL, yT, xR, yB] = b;
+    let cost = 0;
+    if (xL < PL.x0 + 2) cost += 5000 + (PL.x0 + 2 - xL) * 100;
+    if (xR > PL.x1 - 2) cost += 5000 + (xR - (PL.x1 - 2)) * 100;
+    if (yT < 24) cost += 5000 + (24 - yT) * 100;
+    if (yB > PL.y0 - 2) cost += 5000 + (yB - (PL.y0 - 2)) * 100;
+
+    for (let i = 0; i <= 12; i++) {
+      const sx = xL - 2 + (xR - xL + 4) * (i / 12);
+      if (sx >= PL.x0 && sx <= PL.x1) {
+        const ct = yTauAtX(sx), cu = yUAtX(sx);
+        const dt = (yT <= ct && ct <= yB) ? 0 : Math.min(Math.abs(ct - yT), Math.abs(ct - yB));
+        const du = (yT <= cu && cu <= yB) ? 0 : Math.min(Math.abs(cu - yT), Math.abs(cu - yB));
+        if (dt < 4.5) cost += (4.5 - dt) * 420;
+        if (du < 4.5) cost += (4.5 - du) * 420;
+      }
+    }
+    const dOwn = distPtBox(dotX, dotY, b);
+    const dOth = distPtBox(othX, othY, b);
+    if (dOwn < 7.5) cost += (7.5 - dOwn) * 450;
+    if (dOth < 7.5) cost += (7.5 - dOth) * 450;
+    if (yT < PL.y1 + 1.5 && yB > PL.y1 - 1.5) cost += 140;
+    if (xL < dotX + 2 && xR > dotX - 2) cost += 22;
+    cost += dOwn * 1.4;
+    return { cost, b, x, y, anchor };
+  }
+  const TAG_DX = [
+    [11, "start"], [17, "start"], [25, "start"], [38, "start"],
+    [-11, "end"], [-17, "end"], [-25, "end"], [-38, "end"],
+    [0, "middle"]
+  ];
+  const TAG_DY = [-18, -13, -9, -5, 0, 5, 9, 13, 18];
+  function placePlotTags(cx, yt, yu, wTau, wU) {
+    const cT = [], cU = [];
+    for (const [dx, anc] of TAG_DX) {
+      for (const dy of TAG_DY) {
+        if (anc === "middle" && Math.abs(dy) < 12) continue;
+        cT.push(scoreTag(cx + dx, yt + dy, anc, wTau, cx, yt, cx, yu));
+        cU.push(scoreTag(cx + dx, yu + dy, anc, wU, cx, yu, cx, yt));
+      }
+    }
+    cT.sort((a, b) => a.cost - b.cost);
+    cU.sort((a, b) => a.cost - b.cost);
+    let bestT = cT[0], bestU = cU[0], bestTot = Infinity;
+    const limT = Math.min(14, cT.length), limU = Math.min(14, cU.length);
+    for (let i = 0; i < limT; i++) {
+      const t = cT[i];
+      for (let j = 0; j < limU; j++) {
+        const u = cU[j];
+        const ovX = Math.min(t.b[2], u.b[2]) - Math.max(t.b[0], u.b[0]) + 6;
+        const ovY = Math.min(t.b[3], u.b[3]) - Math.max(t.b[1], u.b[1]) + 5;
+        const tot = t.cost + u.cost + (ovX > 0 && ovY > 0 ? 8000 : 0);
+        if (tot < bestTot) {
+          bestTot = tot;
+          bestT = t;
+          bestU = u;
+        }
+      }
+    }
+    return { t: bestT, u: bestU };
+  }
+
+  // =========================================================================
+  // Render frame from (rCur, pullCur, settled)
+  // =========================================================================
+  function render(rMm, pull, settled) {
+    const st = stateAt(rMm);
+    const rw = st.frac * R_WORLD;          // core radius in normalized world units [0..1]
+    const hasCore = rw > 0.008;
+
+    // -----------------------------------------------------------------------
+    // 1. Update View 1 ("Where the core is")
+    // -----------------------------------------------------------------------
+    const rpx1 = rw * P1.S;
+    const hasSleeve = R_WORLD - rw > 0.004;
+    if (hasCore) {
+      setA(V1.coreBackFill, { r: f1(rpx1), opacity: 0.72 });
+      setA(V1.coreBarrel, { d: barrelPath(P1, rw, 0, L_VIS), opacity: 1 });
+      const c1T0 = P1(-rw * S2, rw * S2, 0), c1T1 = P1(-rw * S2, rw * S2, L_VIS);
+      const c1B0 = P1(rw * S2, -rw * S2, 0), c1B1 = P1(rw * S2, -rw * S2, L_VIS);
+      setA(V1.coreSideTop, { x1: f1(c1T0[0]), y1: f1(c1T0[1]), x2: f1(c1T1[0]), y2: f1(c1T1[1]), opacity: 0.94 });
+      setA(V1.coreSideBot, { x1: f1(c1B0[0]), y1: f1(c1B0[1]), x2: f1(c1B1[0]), y2: f1(c1B1[1]), opacity: 0.94 });
+      setA(V1.coreFront, { r: f1(rpx1), opacity: 1 });
+      const rimInset = rw > 0.96 ? 1.1 * ((rw - 0.96) / 0.04) : 0;
+      setA(V1.coreFrontRim, { r: f1(Math.max(0, rpx1 - rimInset)), opacity: 1 });
+    } else {
+      setA(V1.coreBackFill, { r: 0, opacity: 0 });
+      setA(V1.coreBarrel, { d: "", opacity: 0 });
+      setA(V1.coreSideTop, { opacity: 0 });
+      setA(V1.coreSideBot, { opacity: 0 });
+      setA(V1.coreFront, { r: 0, opacity: 0 });
+      setA(V1.coreFrontRim, { r: 0, opacity: 0 });
+    }
+
+    // Outer fluid cutaway sleeve shrinks smoothly to zero thickness at r = R
+    if (hasSleeve) {
+      const fV0 = P1(0, rw, 0), fV1 = P1(0, R_WORLD, 0), bV0 = P1(0, rw, L_VIS), bV1 = P1(0, R_WORLD, L_VIS);
+      const fH0 = P1(rw, 0, 0), fH1 = P1(R_WORLD, 0, 0), bH0 = P1(rw, 0, L_VIS), bH1 = P1(R_WORLD, 0, L_VIS);
+      setA(V1.flBackOuter, { d: frontRing270Path(P1, rw, R_WORLD, L_VIS), opacity: 0.72 });
+      setA(V1.flCutV, { points: pts([fV0, fV1, bV1, bV0]), opacity: 1 });
+      setA(V1.flCutH, { points: pts([fH0, fH1, bH1, bH0]), opacity: 1 });
+      setA(V1.flFront, { d: frontRing270Path(P1, rw, R_WORLD, 0), opacity: 1 });
+      setA(V1.flEdgeFV, { x1: f1(fV0[0]), y1: f1(fV0[1]), x2: f1(fV1[0]), y2: f1(fV1[1]), opacity: 1 });
+      setA(V1.flEdgeFH, { x1: f1(fH0[0]), y1: f1(fH0[1]), x2: f1(fH1[0]), y2: f1(fH1[1]), opacity: 1 });
+      setA(V1.flEdgeBV, { x1: f1(bV0[0]), y1: f1(bV0[1]), x2: f1(bV1[0]), y2: f1(bV1[1]), opacity: 0.75 });
+      setA(V1.flEdgeBH, { x1: f1(bH0[0]), y1: f1(bH0[1]), x2: f1(bH1[0]), y2: f1(bH1[1]), opacity: 0.75 });
+    } else {
+      setA(V1.flBackOuter, { d: "", opacity: 0 });
+      setA(V1.flCutV, { points: "", opacity: 0 });
+      setA(V1.flCutH, { points: "", opacity: 0 });
+      setA(V1.flFront, { d: "", opacity: 0 });
+      setA(V1.flEdgeFV, { opacity: 0 });
+      setA(V1.flEdgeFH, { opacity: 0 });
+      setA(V1.flEdgeBV, { opacity: 0 });
+      setA(V1.flEdgeBH, { opacity: 0 });
+    }
+
+    // Green axis segments (dashed inside fluid/core, solid once emerging past back rim)
+    const zEmerge = L_VIS + 2 * rw;
+    const pEmerge = P1(0, 0, zEmerge);
+    setA(V1.axisBackHidden, { x1: f1(p1BackC[0]), y1: f1(p1BackC[1]), x2: f1(pEmerge[0]), y2: f1(pEmerge[1]) });
+    setA(V1.axisCore, { x1: 0, y1: 0, x2: f1(p1BackC[0]), y2: f1(p1BackC[1]) });
+    setA(V1.axisBackVis, { x1: f1(pEmerge[0]), y1: f1(pEmerge[1]), x2: f1(axBackEnd[0]), y2: f1(axBackEnd[1]) });
+
+    // Lower-left live r dimension (y: 0 -> +rpx1 in screen coords)
+    setA(V1.rWit, { x1: 0, y1: f1(rpx1), x2: f1(xDim - 5), y2: f1(rpx1), opacity: hasCore ? 0.85 : 0 });
+    setA(V1.rDimLine, { y2: f1(rpx1), opacity: hasCore ? 1 : 0 });
+    setA(V1.rTick0, { opacity: hasCore ? 1 : 0.45 });
+    setA(V1.rTick1, { y1: f1(rpx1), y2: f1(rpx1), opacity: hasCore ? 1 : 0 });
+    // Keep r label cleanly below centerline even as r -> 0 (never touches R = 5 mm above!)
+    const rLblY = rpx1 < 26 ? rpx1 + 16 : rpx1 * 0.52;
+    setA(V1.rLbl, { y: f1(rLblY) });
+    V1.rLbl.textContent = `r = ${st.r.toFixed(2)} mm`;
+
+    // -----------------------------------------------------------------------
+    // 2. Update View 2 ("Pull the core out")
+    // -----------------------------------------------------------------------
+    const rpx2 = rw * P2.S;
+    const zShift = -PULL_MAX * pull;           // core slides along -z (front-left)
+    const z0 = zShift;
+    const z1 = zShift + L_VIS;
+    const cFront = P2(0, 0, z0);
+    const cBack = P2(0, 0, z1);
+
+    // Dashed ghost outline where the core was inside the stationary pipe
+    const ghostAlpha = Math.max(0, Math.min(1, (pull - 0.08) / 0.45));
+    if (hasCore) {
+      setA(V2.ghostBackCircle, { r: f1(rpx2) });
+      const gT0 = P2(-rw * S2, rw * S2, 0), gT1 = P2(-rw * S2, rw * S2, L_VIS);
+      const gB0 = P2(rw * S2, -rw * S2, 0), gB1 = P2(rw * S2, -rw * S2, L_VIS);
+      setA(V2.ghostTopLine, { x1: f1(gT0[0]), y1: f1(gT0[1]), x2: f1(gT1[0]), y2: f1(gT1[1]) });
+      setA(V2.ghostBotLine, { x1: f1(gB0[0]), y1: f1(gB0[1]), x2: f1(gB1[0]), y2: f1(gB1[1]) });
+      setA(V2.ghostFront, { r: f1(rpx2) });
+      setA(V2.ghostGroup, { opacity: f1(0.92 * ghostAlpha) });
+
+      // Slide guide lines between ghost front rim and slid-out core back rim
+      const cT1 = P2(-rw * S2, rw * S2, z1), cB1 = P2(rw * S2, -rw * S2, z1);
+      setA(V2.guideTop, { x1: f1(gT0[0]), y1: f1(gT0[1]), x2: f1(cT1[0]), y2: f1(cT1[1]), opacity: f1(0.6 * ghostAlpha) });
+      setA(V2.guideBot, { x1: f1(gB0[0]), y1: f1(gB0[1]), x2: f1(cB1[0]), y2: f1(cB1[1]), opacity: f1(0.6 * ghostAlpha) });
+    } else {
+      setA(V2.ghostGroup, { opacity: 0 });
+      setA(V2.guideTop, { opacity: 0 });
+      setA(V2.guideBot, { opacity: 0 });
+    }
+
+    // Outer fluid sleeve in View 2 (fades out cleanly as r -> R, leaving empty solid pipe behind)
+    if (hasSleeve) {
+      const sleeveFade = Math.min(1, (R_WORLD - rw) / 0.12);
+      const fV0 = P2(0, rw, 0), fV1 = P2(0, R_WORLD, 0), bV0 = P2(0, rw, L_VIS), bV1 = P2(0, R_WORLD, L_VIS);
+      const fH0 = P2(rw, 0, 0), fH1 = P2(R_WORLD, 0, 0), bH0 = P2(rw, 0, L_VIS), bH1 = P2(R_WORLD, 0, L_VIS);
+      setA(V2.flTrough, { opacity: f1(sleeveFade) });
+      setA(V2.flBackOuter, { d: frontRing270Path(P2, rw, R_WORLD, L_VIS), opacity: f1(0.72 * sleeveFade) });
+      setA(V2.flCutV, { points: pts([fV0, fV1, bV1, bV0]), opacity: 1 });
+      setA(V2.flCutH, { points: pts([fH0, fH1, bH1, bH0]), opacity: 1 });
+      setA(V2.flFront, { d: frontRing270Path(P2, rw, R_WORLD, 0), opacity: 1 });
+      setA(V2.flEdgeFV, { x1: f1(fV0[0]), y1: f1(fV0[1]), x2: f1(fV1[0]), y2: f1(fV1[1]), opacity: 1 });
+      setA(V2.flEdgeFH, { x1: f1(fH0[0]), y1: f1(fH0[1]), x2: f1(fH1[0]), y2: f1(fH1[1]), opacity: 1 });
+      setA(V2.flEdgeBV, { x1: f1(bV0[0]), y1: f1(bV0[1]), x2: f1(bV1[0]), y2: f1(bV1[1]), opacity: 0.7 });
+      setA(V2.flEdgeBH, { x1: f1(bH0[0]), y1: f1(bH0[1]), x2: f1(bH1[0]), y2: f1(bH1[1]), opacity: 0.7 });
+    } else {
+      setA(V2.flTrough, { opacity: 0 });
+      setA(V2.flBackOuter, { d: "", opacity: 0 });
+      setA(V2.flCutV, { points: "", opacity: 0 });
+      setA(V2.flCutH, { points: "", opacity: 0 });
+      setA(V2.flFront, { d: "", opacity: 0 });
+      setA(V2.flEdgeFV, { opacity: 0 });
+      setA(V2.flEdgeFH, { opacity: 0 });
+      setA(V2.flEdgeBV, { opacity: 0 });
+      setA(V2.flEdgeBH, { opacity: 0 });
+    }
+    // Pipe outer-sleeve streaks only show where outer fluid remains (s > rw)
+    for (const ps of V2.pipeStreaks) {
+      const op = Math.max(0, Math.min(1, (ps.s - rw - 0.03) / 0.08));
+      setA(ps.node, { opacity: f1(op) });
+    }
+
+    // Axis line connecting pipe mouth to core front center (visible through translucent core!)
+    setA(V2.axisMid, { x1: 0, y1: 0, x2: f1(cFront[0]), y2: f1(cFront[1]) });
+
+    // Slid-out imaginary water cylinder
+    if (hasCore) {
+      setA(V2.coreBackFill, { cx: f1(cBack[0]), cy: f1(cBack[1]), r: f1(rpx2), opacity: 0.78 });
+      setA(V2.coreBarrel, { d: barrelPath(P2, rw, z0, z1), opacity: 1 });
+      const c2T0 = P2(-rw * S2, rw * S2, z0), c2T1 = P2(-rw * S2, rw * S2, z1);
+      const c2B0 = P2(rw * S2, -rw * S2, z0), c2B1 = P2(rw * S2, -rw * S2, z1);
+      setA(V2.coreSideTop, { x1: f1(c2T0[0]), y1: f1(c2T0[1]), x2: f1(c2T1[0]), y2: f1(c2T1[1]), opacity: 0.95 });
+      setA(V2.coreSideBot, { x1: f1(c2B0[0]), y1: f1(c2B0[1]), x2: f1(c2B1[0]), y2: f1(c2B1[1]), opacity: 0.95 });
+      setA(V2.coreFront, { cx: f1(cFront[0]), cy: f1(cFront[1]), r: f1(rpx2), opacity: 1 });
+      setA(V2.coreAxisDot, { cx: f1(cFront[0]), cy: f1(cFront[1]), opacity: 1 });
+      // Flow streaks inside the pulled-out water core (fixed physical radii, smoothly revealed as rw grows)
+      for (const cs of V2.coreStreaks) {
+        const op = Math.max(0, Math.min(1, (rw - cs.s - 0.025) / 0.065));
+        if (op > 0.01) {
+          const pA = P2(cs.ox, cs.oy, z0 + 0.08);
+          const pB = P2(cs.ox, cs.oy, z1 - 0.08);
+          setA(cs.node, { x1: f1(pA[0]), y1: f1(pA[1]), x2: f1(pB[0]), y2: f1(pB[1]), opacity: f1(op) });
+        } else {
+          setA(cs.node, { opacity: 0 });
+        }
+      }
+    } else {
+      // Degenerates gracefully to a crisp green-tipped axis filament at r = 0
+      setA(V2.coreBackFill, { r: 0, opacity: 0 });
+      setA(V2.coreBarrel, { d: "", opacity: 0 });
+      setA(V2.coreSideTop, { opacity: 0 });
+      setA(V2.coreSideBot, { opacity: 0 });
+      setA(V2.coreFront, { cx: f1(cFront[0]), cy: f1(cFront[1]), r: 2.2, opacity: 0.7 });
+      setA(V2.coreAxisDot, { cx: f1(cFront[0]), cy: f1(cFront[1]), opacity: 1 });
+      for (const cs of V2.coreStreaks) setA(cs.node, { opacity: 0 });
+    }
+
+    // Force arrows & labels fade in smoothly as the core finishes sliding out
+    const arrowReveal = Math.max(0, Math.min(1, (pull - 0.35) / 0.55));
+    const forceFade = Math.min(1, st.frac / 0.08);   // smoothly fades to 0 as r -> 0 (F = 0)
+    const activeArrowOp = arrowReveal * forceFade;
+    setA(V2.wasHereTxt, { opacity: f1(ghostAlpha * forceFade) });
+    setA(V2.wasHereLeader, { opacity: f1(0.8 * ghostAlpha * forceFade) });
+
+    // Upstream P1 arrows (pushing up-right into front orange face; tails always emerge cleanly past the front rim)
+    const p1Len = 35;
+    const rimBack = rw * 0.44;
+    const p1Offsets = [
+      { ox: -rimBack * S2, oy: -rimBack * S2, op: 1 },
+      { ox: (-rimBack - rw * 0.45) * S2, oy: (-rimBack + rw * 0.45) * S2, op: Math.max(0, Math.min(1, (st.frac - 0.22) / 0.25)) },
+      { ox: (-rimBack + rw * 0.45) * S2, oy: (-rimBack - rw * 0.45) * S2, op: Math.max(0, Math.min(1, (st.frac - 0.22) / 0.25)) }
+    ];
+    let p1LeadPt = [cFront[0] - 20, cFront[1] + 20];
+    p1Offsets.forEach((o, i) => {
+      const tip = P2(o.ox, o.oy, z0);
+      const bx = tip[0] - 2 * S2, by = tip[1] + 2 * S2;
+      const ax = bx - p1Len * S2, ay = by + p1Len * S2;
+      const op = activeArrowOp * o.op;
+      setA(V2.p1Arrows[i].halo, { x1: f1(ax), y1: f1(ay), x2: f1(bx - 6 * S2), y2: f1(by + 6 * S2), opacity: f1(op * 0.72) });
+      setA(V2.p1Arrows[i].shaft, { x1: f1(ax), y1: f1(ay), x2: f1(bx - 6 * S2), y2: f1(by + 6 * S2), opacity: f1(op) });
+      setA(V2.p1Arrows[i].head, { d: op > 0.02 ? arrowPath(ax, ay, bx, by, 8.6, 4.1) : "", opacity: f1(op) });
+      if (i === 0) p1LeadPt = [ax + 8 * S2, ay - 8 * S2];
+    });
+
+    // Downstream P2 arrows (pushing down-left into core back rim, 2/3 length of P1!)
+    const p2Len = 23;
+    const p2Offsets = [
+      { ox: rw * S2, oy: rw * S2, op: 1 },
+      { ox: rw * 0.22, oy: rw * 0.96, op: Math.max(0, Math.min(1, (st.frac - 0.30) / 0.28)) },
+      { ox: rw * 0.96, oy: rw * 0.22, op: Math.max(0, Math.min(1, (st.frac - 0.30) / 0.28)) }
+    ];
+    let p2Pt0 = [cBack[0] + 14, cBack[1] - 14];
+    let p2Pt2 = p2Pt0;
+    p2Offsets.forEach((o, i) => {
+      const tip = P2(o.ox, o.oy, z1);
+      const bx = tip[0] + 3 * S2, by = tip[1] - 3 * S2;
+      const ax = bx + p2Len * S2, ay = by - p2Len * S2;
+      const op = activeArrowOp * o.op;
+      setA(V2.p2Arrows[i].shaft, { x1: f1(ax), y1: f1(ay), x2: f1(bx + 5 * S2), y2: f1(by - 5 * S2), opacity: f1(op) });
+      setA(V2.p2Arrows[i].head, { d: op > 0.02 ? arrowPath(ax, ay, bx, by, 7.8, 3.7) : "", opacity: f1(op) });
+      if (i === 0) p2Pt0 = [(ax + bx) * 0.5, (ay + by) * 0.5];
+      if (i === 2) p2Pt2 = [(ax + bx) * 0.5, (ay + by) * 0.5];
+    });
+    const p2Blend = p2Offsets[2].op;
+    const p2LeadPt = [
+      p2Pt0[0] + (p2Pt2[0] - p2Pt0[0]) * p2Blend,
+      p2Pt0[1] + (p2Pt2[1] - p2Pt0[1]) * p2Blend
+    ];
+
+    // Viscous shear tau arrows along the cylindrical side (pointing down-left, opposing flow!)
+    const barrelSpanPx = L_VIS * P2.K * Math.SQRT2;
+    const shearLen = 16 + (barrelSpanPx - 22) * st.frac; // grows linearly with tau(r)
+    const shearSpecs = [
+      { ang: 135 * Math.PI / 180, padPx: 8.5, op: 1 },
+      { ang: 45 * Math.PI / 180, padPx: 0, op: Math.max(0, Math.min(1, (st.frac - 0.26) / 0.24)) },
+      { ang: -45 * Math.PI / 180, padPx: 8.5, op: Math.max(0, Math.min(1, (st.frac - 0.14) / 0.22)) }
+    ];
+    let tauLeadPt = P2(-rw * S2, rw * S2, (z0 + z1) * 0.5);
+    shearSpecs.forEach((s, i) => {
+      const rEff = rw + s.padPx / P2.S;
+      const mx = Math.cos(s.ang) * rEff, my = Math.sin(s.ang) * rEff;
+      const mid = P2(mx, my, (z0 + z1) * 0.5);
+      const ax = mid[0] + shearLen * 0.5 * S2, ay = mid[1] - shearLen * 0.5 * S2;
+      const bx = mid[0] - shearLen * 0.5 * S2, by = mid[1] + shearLen * 0.5 * S2;
+      const op = activeArrowOp * s.op;
+      setA(V2.shearArrows[i].halo, { x1: f1(ax), y1: f1(ay), x2: f1(bx + 5 * S2), y2: f1(by - 5 * S2), opacity: f1(op * 0.80) });
+      setA(V2.shearArrows[i].shaft, { x1: f1(ax), y1: f1(ay), x2: f1(bx + 5 * S2), y2: f1(by - 5 * S2), opacity: f1(op) });
+      setA(V2.shearArrows[i].head, { d: op > 0.02 ? arrowPath(ax, ay, bx, by, 8.4, 4.1) : "", opacity: f1(op) });
+      if (i === 0) tauLeadPt = [mid[0], mid[1]];
+    });
+
+    // Update View 2 labels & leaders (consistent rounded forces matching table)
+    setA(V2.labelsGroup, { opacity: f1(arrowReveal) });
+    V2.tauForceTxt.textContent = `${fmtSigned(st.fShearDisp, 1)} μN`;
+    V2.p2ForceTxt.textContent = `${fmtSigned(st.f2Disp, 1)} μN`;
+    V2.p1ForceTxt.textContent = `${fmtSigned(st.f1Disp, 1)} μN`;
+
+    setA(V2.tauLeader, { x1: -176, y1: 30, x2: f1(tauLeadPt[0]), y2: f1(tauLeadPt[1]) });
+    setA(V2.tauDot, { cx: f1(tauLeadPt[0]), cy: f1(tauLeadPt[1]) });
+
+    setA(V2.p2Leader, { x1: 10, y1: 115, x2: f1(p2LeadPt[0]), y2: f1(p2LeadPt[1]) });
+    setA(V2.p2Dot, { cx: f1(p2LeadPt[0]), cy: f1(p2LeadPt[1]) });
+
+    setA(V2.p1Leader, { x1: -114, y1: 202, x2: f1(p1LeadPt[0]), y2: f1(p1LeadPt[1]) });
+    setA(V2.p1Dot, { cx: f1(p1LeadPt[0]), cy: f1(p1LeadPt[1]) });
+
+    // -----------------------------------------------------------------------
+    // 3. Update Plot (with automatic 2D collision-free dot tags)
+    // -----------------------------------------------------------------------
+    const cx = pX(st.r);
+    const yt = pYtau(st.tau);
+    const yu = pYu(st.u);
+    setA(PL_EL.guide, { x1: f1(cx), x2: f1(cx) });
+    setA(PL_EL.dotTau, { cx: f1(cx), cy: f1(yt) });
+    setA(PL_EL.dotU, { cx: f1(cx), cy: f1(yu) });
+
+    const tauStr = fmtTau(st.tau, settled);
+    const uStr = fmtU(st.u);
+    const tauTagStr = `τ = ${tauStr}`;
+    const uTagStr = `u = ${uStr}`;
+    const placed = placePlotTags(cx, yt, yu, tauTagStr.length * 6.9, uTagStr.length * 6.9);
+    setA(PL_EL.tagTau, { x: f1(placed.t.x), y: f1(placed.t.y), "text-anchor": placed.t.anchor });
+    setA(PL_EL.tagU, { x: f1(placed.u.x), y: f1(placed.u.y), "text-anchor": placed.u.anchor });
+    PL_EL.tagTau.textContent = tauTagStr;
+    PL_EL.tagU.textContent = uTagStr;
+
+    // -----------------------------------------------------------------------
+    // 4. Update Live Numerals, Table, and Slider Track Fill
+    // -----------------------------------------------------------------------
+    DOM.rlab.textContent = `r = ${st.r.toFixed(2)} mm`;
+    DOM.fpVal.textContent = fmtSigned(st.fPDisp, 1);
+    DOM.tauDefVal.textContent = tauStr;
+
+    DOM.tA1.textContent = fmtArea(st.aEnd, 2);
+    DOM.tS1.textContent = PHYS.P1.toFixed(1);
+    DOM.tF1.textContent = fmtSigned(st.f1Disp, 1);
+    DOM.tA2.textContent = fmtArea(st.aEnd, 2);
+    DOM.tS2.textContent = PHYS.P2.toFixed(1);
+    DOM.tF2.textContent = fmtSigned(st.f2Disp, 1);
+    DOM.tAs.textContent = fmtArea(st.aSide, 1);
+    DOM.tSs.textContent = tauStr;
+    DOM.tFs.textContent = fmtSigned(st.fShearDisp, 1);
+    DOM.tSum.textContent = fmtSigned(st.fNetDisp, 1);
+
+    // Keep track gradient fill synced to the animated radius
+    DOM.slider.style.setProperty("--pct", `${(st.frac * 100).toFixed(2)}%`);
+  }
+
+  // =========================================================================
+  // Spring Motion Engine (Apple-style weighted glide, respects reduced motion)
+  // =========================================================================
+  const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = mqReduce.matches;
+  mqReduce.addEventListener("change", e => {
+    reducedMotion = e.matches;
+    if (reducedMotion) snapAll();
+  });
+
+  // Read optional URL params (?r=2.5&theme=dark&instant=1) for easy bookmarking & checking
+  const params = new URLSearchParams(window.location.search);
+  const themeParam = params.get("theme");
+  if (themeParam === "dark" || themeParam === "light") {
+    document.documentElement.dataset.theme = themeParam;
+  }
+  const rParam = params.get("r");
+  const initialR = rParam !== null && !Number.isNaN(parseFloat(rParam))
+    ? Math.max(0, Math.min(PHYS.R_mm, parseFloat(rParam)))
+    : 2.5;
+  const instantStart = params.get("instant") === "1" || reducedMotion;
+
+  let rTarget = initialR;
+  let rCur = initialR;
+  let rVel = 0;
+  let isDragging = false;
+  let mode = "preset"; // "drag" (snappy) vs "preset" (silky glide)
+
+  // Orchestrated opening reveal: core glides out along the axis once on page load
+  let pullCur = instantStart ? 1.0 : 0.0;
+  let pullStartMs = performance.now();
+  const PULL_DELAY_MS = 160;
+  const PULL_DUR_MS = 960;
+
+  let rafId = null;
+  let lastMs = null;
+
+  // Sync slider and preset button states
+  DOM.slider.value = initialR.toFixed(2);
+  function updatePresetButtons(targetVal) {
+    DOM.presets.forEach(btn => {
+      const on = Math.abs(parseFloat(btn.dataset.r) - targetVal) < 0.025;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  updatePresetButtons(rTarget);
+
+  function easeOutQuint(t) {
+    return 1 - Math.pow(1 - t, 5);
+  }
+
+  function snapAll() {
+    rCur = rTarget;
+    rVel = 0;
+    pullCur = 1.0;
+    DOM.slider.value = rCur.toFixed(2);
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    lastMs = null;
+    render(rCur, pullCur, true);
+  }
+
+  function startLoop() {
+    if (rafId !== null) return;
+    lastMs = null;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function tick(nowMs) {
+    const tNow = performance.now();
+    if (lastMs === null) lastMs = tNow;
+    const dt = Math.min(0.05, Math.max(0.001, (tNow - lastMs) / 1000));
+    lastMs = tNow;
+
+    // 1. Opening pull-out animation
+    let pullDone = pullCur >= 1.0;
+    if (!pullDone) {
+      const elapsed = tNow - pullStartMs - PULL_DELAY_MS;
+      if (elapsed <= 0) {
+        pullCur = 0.0;
+      } else if (elapsed >= PULL_DUR_MS) {
+        pullCur = 1.0;
+        pullDone = true;
+      } else {
+        pullCur = easeOutQuint(elapsed / PULL_DUR_MS);
+      }
+    }
+
+    // 2. Critically-damped spring for core radius r (sub-stepped for frame-rate independence)
+    const stiffness = mode === "drag" ? 360 : 190;
+    const damping = mode === "drag" ? 36 : 27.6; // zeta ~ 0.95 -> weighted, zero-overshoot settle
+    const steps = 4;
+    const h = dt / steps;
+    for (let s = 0; s < steps; s++) {
+      const force = -stiffness * (rCur - rTarget) - damping * rVel;
+      rVel += force * h;
+      rCur += rVel * h;
+    }
+    rCur = Math.max(0, Math.min(PHYS.R_mm, rCur));
+
+    const rDone = Math.abs(rCur - rTarget) < 1e-4 && Math.abs(rVel) < 1e-3;
+    if (rDone) {
+      rCur = rTarget;
+      rVel = 0;
+    }
+
+    // Glide the slider thumb smoothly when moving via preset button
+    if (!isDragging && mode === "preset") {
+      DOM.slider.value = rCur.toFixed(3);
+    }
+
+    render(rCur, pullCur, rDone);
+
+    if (!rDone || !pullDone) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = null;
+      lastMs = null;
+      if (!isDragging) DOM.slider.value = rTarget.toFixed(2);
+    }
+  }
+
+  // Controls event wiring
+  DOM.slider.addEventListener("pointerdown", () => { isDragging = true; });
+  window.addEventListener("pointerup", () => { isDragging = false; });
+  window.addEventListener("pointercancel", () => { isDragging = false; });
+
+  DOM.slider.addEventListener("input", () => {
+    rTarget = parseFloat(DOM.slider.value);
+    mode = "drag";
+    updatePresetButtons(rTarget);
+    if (reducedMotion) {
+      snapAll();
+    } else {
+      startLoop();
+    }
+  });
+
+  DOM.presets.forEach(btn => {
+    btn.addEventListener("click", () => {
+      rTarget = parseFloat(btn.dataset.r);
+      mode = "preset";
+      isDragging = false;
+      updatePresetButtons(rTarget);
+      if (reducedMotion) {
+        snapAll();
+      } else {
+        startLoop();
+      }
+    });
+  });
+
+  // Initial draw + opening glide (+ timer fallback for throttled background tabs / headless capture)
+  render(rCur, pullCur, instantStart);
+  if (!instantStart) {
+    startLoop();
+    setTimeout(() => {
+      if (pullCur < 1.0) {
+        pullCur = 1.0;
+        render(rCur, pullCur, Math.abs(rCur - rTarget) < 1e-4);
+      }
+    }, PULL_DELAY_MS + PULL_DUR_MS + 140);
+  }
+})();
+</script>
+<nav class="xfoot" aria-label="Previous and next explorer"><a class="prev" href="facet-stress.html"><small>Previous</small><b>What are σₙ and τ on a facet?</b></a></nav>
+</body>
+</html>

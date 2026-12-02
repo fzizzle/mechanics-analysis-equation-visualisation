@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Propped Cantilever Explorer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  html { color-scheme: light dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+
+  :root {
+    --bg: #f5f5f7;
+    --panel: #ffffff;
+    --panel-sub: #f8f9fb;
+    --fg: #1d1d1f;
+    --soft: #636672;
+    --line: #e2e5ec;
+    --line-strong: #c7ccd8;
+    --or: #c25912;
+    --or-soft: rgba(194, 89, 18, 0.11);
+    --gr: #1b7f56;
+    --gr-soft: rgba(27, 127, 86, 0.11);
+    --bl: #0066cc;
+    --bl-soft: rgba(0, 102, 204, 0.10);
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045);
+    --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    --display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    --text: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+
+    /* 3D material tokens (light) */
+    --pipe-hi: #d6dbe5;
+    --pipe-mid: #aeb5c4;
+    --pipe-lo: #7c8496;
+    --pipe-cut-h: #c6ccd7;
+    --pipe-cut-v: #b4bbc9;
+    --pipe-front: #bec5d2;
+    --pipe-edge: #5d6475;
+
+    --fl-front: #e7ebf2;
+    --fl-cut-h: #dee4ee;
+    --fl-cut-v: #cfd7e5;
+    --fl-cav-hi: #cad2e0;
+    --fl-cav-lo: #a1abbd;
+    --fl-edge: #8d97aa;
+
+    --or-hi: #fac590;
+    --or-mid: #e68a3e;
+    --or-lo: #c4641b;
+    --or-edge: #8e420b;
+
+    --bl-hi: #8ec1ff;
+    --bl-mid: #3c84f0;
+    --bl-lo: #1d57be;
+    --bl-edge: #154194;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1116;
+      --panel: #171a22;
+      --panel-sub: #1d212b;
+      --fg: #f1f3f8;
+      --soft: #9aa2b4;
+      --line: #2a2f3d;
+      --line-strong: #3d4457;
+      --or: #f29a52;
+      --or-soft: rgba(242, 154, 82, 0.16);
+      --gr: #4ac992;
+      --gr-soft: rgba(74, 201, 146, 0.15);
+      --bl: #5da6ff;
+      --bl-soft: rgba(93, 166, 255, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.30);
+      --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      color-scheme: dark;
+
+      /* 3D material tokens (dark) */
+      --pipe-hi: #6d768a;
+      --pipe-mid: #4e5668;
+      --pipe-lo: #323846;
+      --pipe-cut-h: #5b6477;
+      --pipe-cut-v: #4a5264;
+      --pipe-front: #565f72;
+      --pipe-edge: #242934;
+
+      --fl-front: #313847;
+      --fl-cut-h: #2b3240;
+      --fl-cut-v: #242a36;
+      --fl-cav-hi: #1f2531;
+      --fl-cav-lo: #141822;
+      --fl-edge: #535d73;
+
+      --or-hi: #f8bc83;
+      --or-mid: #df7d35;
+      --or-lo: #b25614;
+      --or-edge: #7c3807;
+
+      --bl-hi: #7db8ff;
+      --bl-mid: #3a80e6;
+      --bl-lo: #1d4fa8;
+      --bl-edge: #123476;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0f1116;
+    --panel: #171a22;
+    --panel-sub: #1d212b;
+    --fg: #f1f3f8;
+    --soft: #9aa2b4;
+    --line: #2a2f3d;
+    --line-strong: #3d4457;
+    --or: #f29a52;
+    --or-soft: rgba(242, 154, 82, 0.16);
+    --gr: #4ac992;
+    --gr-soft: rgba(74, 201, 146, 0.15);
+    --bl: #5da6ff;
+    --bl-soft: rgba(93, 166, 255, 0.15);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 28px rgba(0, 0, 0, 0.30);
+    --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color-scheme: dark;
+
+    --pipe-hi: #6d768a;
+    --pipe-mid: #4e5668;
+    --pipe-lo: #323846;
+    --pipe-cut-h: #5b6477;
+    --pipe-cut-v: #4a5264;
+    --pipe-front: #565f72;
+    --pipe-edge: #242934;
+
+    --fl-front: #313847;
+    --fl-cut-h: #2b3240;
+    --fl-cut-v: #242a36;
+    --fl-cav-hi: #1f2531;
+    --fl-cav-lo: #141822;
+    --fl-edge: #535d73;
+
+    --or-hi: #f8bc83;
+    --or-mid: #df7d35;
+    --or-lo: #b25614;
+    --or-edge: #7c3807;
+
+    --bl-hi: #7db8ff;
+    --bl-mid: #3a80e6;
+    --bl-lo: #1d4fa8;
+    --bl-edge: #123476;
+  }
+
+
+:root{--ink:var(--fg);--muted:var(--soft);--orange:var(--or);--blue:var(--bl);--green:var(--gr);--edge:var(--pipe-edge)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--text)}main{max-width:900px;margin:auto;padding:clamp(16px,3vw,30px)}h1,h2,h3,p{margin:0}h1{font:700 31px/1.14 var(--display);letter-spacing:-.025em}p,small{color:var(--muted)}header p{margin:7px 0 15px}.o{color:var(--orange)}.b{color:var(--blue)}.g{color:var(--green)}u,.tensor{text-underline-offset:.14em}.tensor{text-decoration:underline double}sub{font-size:.68em}.form{display:flex;gap:12px 25px;flex-wrap:wrap;font:600 20px var(--display);padding-bottom:16px;border-bottom:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.defs{margin:16px 0}.defs article{padding-left:12px;border-left:3px solid currentColor}.defs h2,h3{font-size:15px}.defs p,.caption,.note,footer{font-size:13px}.big{font:700 28px/1.2 var(--display);letter-spacing:.02em}.big small{font-size:13px;letter-spacing:0}.nums,table,output{font-variant-numeric:tabular-nums}.vectors{margin:0 0 17px;font-size:13px}.card,.controls,.work{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.card h2,.work h2{font-size:17px;letter-spacing:-.025em}.idx{display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:24px;height:24px;font-size:12px;margin-right:8px}.diagram{width:100%;display:block;margin-block:8px}.caption{min-height:3em}.controls{margin:14px 0}.controltitle{display:flex;justify-content:space-between;align-items:baseline}.controltitle output{font:700 22px var(--display)}.range{position:relative;height:34px;display:grid;align-items:center;margin:0 10px}  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--bl) 0%,
+      var(--bl) var(--pct, 50%),
+      var(--line) var(--pct, 50%),
+      var(--line) 100%
+    );
+    outline: none;
+    cursor: pointer;
+    margin: 0;
+    display: block;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--bl);
+    box-shadow: var(--thumb-shadow);
+    cursor: grab;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  }
+
+  input[type=range]:hover::-webkit-slider-thumb {
+    transform: scale(1.09);
+  }
+
+  input[type=range]:active::-webkit-slider-thumb {
+    cursor: grabbing;
+    transform: scale(1.13);
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--bl);
+    box-shadow: var(--thumb-shadow);
+    cursor: grab;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  input[type=range]:focus-visible {
+    outline: 2px solid var(--bl);
+    outline-offset: 6px;
+    border-radius: 999px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .presets button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel-sub);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .presets button:hover {
+    border-color: var(--bl);
+    background: var(--panel);
+  }
+
+  .presets button:active {
+    transform: scale(0.97);
+  }
+
+  .presets button:focus-visible {
+    outline: 2px solid var(--bl);
+    outline-offset: 2px;
+  }
+
+  .presets button[aria-pressed=true] {
+    background: var(--bl-soft);
+    border-color: var(--bl);
+    color: var(--bl);
+    font-weight: 600;
+  }
+
+.work{margin-bottom:14px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{text-align:right;padding:6px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead th{font-weight:550}tfoot td,tfoot th{border:0;font-weight:650}.note{margin-top:8px}.plot{align-items:center}.plot svg{width:100%;max-height:230px}.plot output{display:block;font:700 20px var(--display);margin:8px 0}footer{color:var(--muted);margin:14px 2px}svg text{font:600 12px var(--text);paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}svg path,svg polygon{stroke-linejoin:round;stroke-linecap:round}@media(max-width:639px){.grid{grid-template-columns:1fr}.caption{min-height:0}.card,.controls,.work{padding:14px}.plot svg{order:2}.defs{gap:10px}}
+
+.card,.controls,.work{box-shadow:var(--shadow)}
+h2,.controltitle,.idx{font-family:var(--display)}
+.card h2,.work h2{font-size:15.5px}
+.idx{background:var(--fg);color:var(--bg);border:0}
+.vectors{color:var(--soft)}
+.defs{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:450px){.presets{gap:4px}.presets button{padding:5px 8px}td,th{padding:5px 3px}}
+@media(max-width:639px){.defs{grid-template-columns:1fr}}
+.form{display:block}.form span{white-space:nowrap}sup{font-size:.68em}.plot .caption{min-height:0}
+</style><style>
+  :root { --xn-bg: #f5f5f7; --xn-bar: rgba(245,245,247,.82); --xn-panel: #ffffff; --xn-fg: #1d1d1f; --xn-soft: #636672;
+    --xn-line: #e2e5ec; --xn-bl: #0066cc; --xn-bl-soft: rgba(0,102,204,.10);
+    --xn-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.045);
+    --xn-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    --xn-text: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --xn-bg: #0f1116; --xn-bar: rgba(15,17,22,.80);
+    --xn-panel: #171a22; --xn-fg: #f1f3f8; --xn-soft: #9aa2b4; --xn-line: #2a2f3d; --xn-bl: #5da6ff; --xn-bl-soft: rgba(93,166,255,.15);
+    --xn-shadow: 0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.30); } }
+  :root[data-theme="dark"] { --xn-bg: #0f1116; --xn-bar: rgba(15,17,22,.80); --xn-panel: #171a22; --xn-fg: #f1f3f8;
+    --xn-soft: #9aa2b4; --xn-line: #2a2f3d; --xn-bl: #5da6ff; --xn-bl-soft: rgba(93,166,255,.15);
+    --xn-shadow: 0 1px 2px rgba(0,0,0,.32), 0 10px 28px rgba(0,0,0,.30); }
+
+  .xnav { position: sticky; top: 0; z-index: 50; background: var(--xn-bar); border-bottom: 1px solid var(--xn-line);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); font-family: var(--xn-text); }
+  .xnav-in { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding-block: 9px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .xnav-where { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--xn-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xbtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--xn-line); background: var(--xn-panel); color: var(--xn-fg); font: 600 13px/1 var(--xn-text); text-decoration: none;
+    transition: border-color .2s ease, color .2s ease, transform .2s cubic-bezier(.2,.8,.2,1); }
+  .xbtn:hover { border-color: var(--xn-bl); color: var(--xn-bl); }
+  .xbtn:active { transform: scale(.97); }
+  .xbtn:focus-visible, .xfoot a:focus-visible { outline: 2px solid var(--xn-bl); outline-offset: 2px; }
+  .xbtn[aria-disabled="true"] { opacity: .38; pointer-events: none; }
+  .xbtn svg { width: 14px; height: 14px; flex: none; }
+  .xfoot { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 8px 44px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); font-family: var(--xn-text); }
+  .xfoot a { display: block; min-width: 0; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--xn-line); background: var(--xn-panel);
+    color: var(--xn-fg); text-decoration: none; box-shadow: var(--xn-shadow); transition: border-color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+  .xfoot a:hover { border-color: var(--xn-bl); transform: translateY(-1px); }
+  .xfoot a.next { text-align: right; grid-column: 2; }
+  .xfoot small { display: block; font-size: 12.5px; color: var(--xn-soft); margin-bottom: 3px; }
+  .xfoot b { display: block; font: 600 15.5px/1.3 var(--xn-display); text-wrap: balance; }
+  @media (max-width: 640px) { .xnav-where { display: none; } .xnav-in { justify-content: space-between; } .xnav-in .xsp { flex: 1; }
+    .xfoot { grid-template-columns: 1fr; } .xfoot a.next { grid-column: 1; } }
+  @media (prefers-reduced-motion: reduce) { .xbtn, .xfoot a { transition: none; } }
+</style>
+</head><body>
+<nav class="xnav" aria-label="Explorers"><div class="xnav-in"><a class="xbtn" href="./"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.3"/></svg>All explorers</a><span class="xnav-where">Building Stress Analysis, 5 of 6</span><span class="xsp"></span><a class="xbtn" href="box-girder-shear.html" title="What are S* and b in the shear stress formula?"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Previous</a><a class="xbtn" href="load-descent.html" title="How much of the slab does a beam carry?">Next<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></a></div></nav><main>
+<header><h1>Why is the prop reaction <span class="b">3wL/8</span>?</h1><p>Remove the roller at B, then adjust its upward force until the tip returns to roller height.</p></header>
+<div class="form">v<sub>B</sub> = <span class="o">−wL<sup>4</sup>/(8EI)</span> + <span class="b">R<sub>B</sub>L<sup>3</sup>/(3EI)</span> = 0 &nbsp;⇒&nbsp; <span class="b">R<sub>B</sub> = 3wL/8</span></div>
+<section class="grid defs"><article class="o"><h2>Load deflection · v<sub>w</sub></h2><p>The distributed load bends the released tip down.</p><div class="big nums"><span id="load"></span> <small>mm</small></div></article><article class="b"><h2>Reaction deflection · v<sub>R</sub></h2><p>Each kilonewton applied at B lifts the tip by <span id="flex"></span> mm.</p><div class="big nums"><span id="lift"></span> <small>mm</small></div></article></section>
+<p class="vectors">Equilibrium leaves one unknown reaction. The roller supplies the missing condition: v<sub>B</sub> = 0.</p>
+<section class="grid"><article class="card"><h2><span class="idx">1</span>The beam with its prop</h2><svg id="whole" class="diagram" viewBox="0 0 320 240" role="img" aria-label="Released beam with trial tip force and roller position"></svg><p class="caption">The outline marks the removed roller at B; vertical deflections are magnified 60×.</p></article><article class="card"><h2><span class="idx">2</span>Take the two effects apart</h2><svg id="split" class="diagram" viewBox="0 0 320 240" role="img" aria-label="Downward load deflection and upward reaction deflection shown separately"></svg><p class="caption">Add the two deflections measured from each beam’s <span class="g">unloaded axis</span>.</p></article></section>
+<section class="controls"><div class="controltitle"><label for="slider"><b>Trial reaction</b> R<sub>B</sub></label><output for="slider" id="force"></output></div><div class="range"><input id="slider" type="range" min="0" max="60" step=".1" value="20"></div><div class="presets" id="presets"></div></section>
+<section class="work"><h2>Add the two effects</h2><div class="scroll"><table><thead><tr><th>Effect</th><th>Tip (mm)</th><th>Wall moment (kN·m)</th></tr></thead><tbody><tr class="o"><th>Load w</th><td id="dw"></td><td id="mw"></td></tr><tr class="b"><th>Reaction R<sub>B</sub></th><td id="dr"></td><td id="mr"></td></tr></tbody><tfoot><tr><th>Total</th><td>v<sub>B</sub> = <span id="dv"></span></td><td>M<sub>A</sub> = <span id="ma"></span></td></tr></tfoot></table></div><p class="note">At A, M<sub>A</sub> = −wL<sup>2</sup>/2 + R<sub>B</sub>L (hogging is negative) and R<sub>A</sub> = wL − R<sub>B</sub> = <span id="ra"></span> kN.</p></section>
+<section class="card plot grid"><svg id="plot" viewBox="0 0 320 152" role="img" aria-label="Tip deflection versus trial reaction with the current point and zero crossing"></svg><div><h2>Where the tip meets the roller</h2><p class="caption">At the zero crossing, the upward lift exactly cancels the drop under the load.</p></div></section>
+<footer>Illustrative data · w = 20 kN/m, L = 6 m, EI = 180 000 kN·m<sup>2</sup>.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
+if(['dark','light'].includes(params.get('theme'))) document.documentElement.dataset.theme=params.get('theme');
+const L=6,w=20,EI=180000,span=210,scale=60*span/L;
+function state(r){
+ const down=x=>-w*x*x*(6*L*L-4*L*x+x*x)/(24*EI);
+ const up=x=>r*x*x*(3*L-x)/(6*EI);
+ const total=x=>down(x)+up(x),mw=-w*L*L/2,mr=r*L;
+ return {down,up,total,r,load:down(L)*1000,lift:up(L)*1000,dv:total(L)*1000,mw,mr,ma:mw+mr,ra:w*L-r,flex:1000*L**3/(3*EI)};
+}
+const point=p=>p.map(x=>+x.toFixed(3)).join(','),color=c=>'var(--'+c+')';
+function line(a,b,c=grey,w=1,dash=''){return '<path d="M'+point(a)+' L'+point(b)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'}
+function poly(vertices,fill,stroke=edge){return '<polygon points="'+vertices.map(point).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'"/>'}
+function label(x,y,s,c=grey,anchor='middle'){return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'">'+s+'</text>'}
+function circle(p,r,fill,stroke='none',w=1){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'}
+const grey=color('soft'),green=color('gr'),blue=color('bl'),orange=color('or'),edge=color('edge');
+const sub=(s,i)=>s+'<tspan dy="3" font-size="9">'+i+'</tspan><tspan dy="-3"> </tspan>';
+function arrow(x,from,to,c){
+ const d=Math.sign(to-from),h=Math.min(6,Math.abs(to-from));
+ return line([x,from],[x,to-d*h],c,2)+poly([[x,to],[x-h*.48,to-d*h],[x+h*.48,to-d*h]],c,'none')
+}
+function beam(s,base,mode){
+ const whole=mode==='total',fn=s[mode],start=40,end=start+span;
+ const y=t=>base-scale*fn(t*L),tip=y(1);
+ const centre=Array.from({length:31},(_,i)=>[start+span*i/30,y(i/30)]);
+ const offset=(pts,dx,dy)=>pts.map(([x,v])=>[x+dx,v+dy]);
+ const top=offset(centre,0,-4),bottom=offset(centre,0,4),back=offset(top,6,-6);
+ let svg='';
+ if(whole){
+  const k=base+4;
+  svg+='<g fill="none" stroke="var(--soft)" stroke-dasharray="3 2"><path d="M250 '+k+' l-10 14 h20 z"/><circle cx="245" cy="'+(k+17)+'" r="2.5"/><circle cx="255" cy="'+(k+17)+'" r="2.5"/><path d="M236 '+(k+21)+' h28"/></g>';
+ }
+ svg+=poly([[28,base-22],[40,base-22],[40,base+22],[28,base+22]],color('pipe-front'))
+ +poly([[28,base-22],[34,base-28],[46,base-28],[40,base-22]],color('pipe-hi'))
+ +poly([[40,base-22],[46,base-28],[46,base+16],[40,base+22]],color('pipe-mid'));
+ svg+=poly([...top,...back.slice().reverse()],color('pipe-hi'))+poly([...top,...bottom.slice().reverse()],color('pipe-front'))
+ +poly([[end,tip-4],[end+6,tip-10],[end+6,tip-2],[end,tip+4]],color('pipe-mid'));
+ svg+=line([start,base],[279,base],green,1.3,'5 3')+label(22,base+4,'x',green);
+ if(mode!=='up'){
+  const bar=base-(whole?60:34);
+  svg+=line([54,bar],[237,bar],orange,1.6)+label(145,bar-6,'w',orange);
+  for(let i=0;i<8;i++){const x=54+i*183/7;svg+=arrow(x,bar,y((x-start)/span)-10,orange)}
+ }
+ if(mode!=='down'){
+  const length=36*s.r/60;
+  svg+=arrow(end,tip+5+length,tip+5,blue)+label(end-9,tip+21+length*.6,sub('R','B'),blue,'end');
+ }
+ const c=whole?grey:mode==='down'?orange:blue;
+ svg+=line([276,base],[276,tip],c,1.5);
+ for(const v of [tip,base])svg+=line([272,v],[280,v],c,1.5);
+ svg+=label(284,(base+tip)/2+4,sub('v',whole?'B':mode==='up'?'R':'w'),c,'start');
+ if(whole)svg+=label(34,base+40,'A')+label(end+9,tip-14,'B');
+ return svg;
+}
+function chart(s){
+ const X=r=>38+3.8*r,Y=v=>55-3.8*v;
+ return line([38,134],[38,22],grey)+line([32,55],[278,55],green)
+ +label(16,16,sub('v','B')+' (mm)',grey,'start')+label(301,75,sub('R','B')+' (kN)',grey,'end')
+ +line([X(0),Y(state(0).dv)],[X(60),Y(state(60).dv)],grey,2)
+ +circle([X(3*w*L/8),55],5,'var(--panel)',green,2)+label(X(3*w*L/8),80,'3wL/8',green)
+ +circle([X(s.r),Y(s.dv)],3.8,blue,'var(--panel)',1);
+}
+function format(v,d=1,plus=false){
+ const n=Number(v.toFixed(d));return (plus&&n>0?'+':'')+n.toFixed(d).replace('-','−');
+}
+const slider=$('slider'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+let target=params.has('rb')&&Number.isFinite(+params.get('rb'))?Math.max(0,Math.min(60,+params.get('rb'))):20;
+target=Math.round(target*10)/10;
+let current=target,velocity=0,last=0,frame=0;
+function render(){
+ const s=state(current);
+ for(const [id,key] of Object.entries({load:'load',dw:'load',lift:'lift',dr:'lift',dv:'dv',mw:'mw',mr:'mr',ma:'ma',ra:'ra',flex:'flex'}))
+  $(id).textContent=format(s[key],1,['lift','dr','mr','dv'].includes(id));
+ $('force').value=format(s.r)+' kN';slider.value=current;
+ slider.setAttribute('aria-valuetext',format(current)+' kilonewtons');
+ document.documentElement.style.setProperty('--pct',current/60*100+'%');
+ $('whole').innerHTML=beam(s,112,'total');$('split').innerHTML=beam(s,57,'down')+beam(s,181,'up');$('plot').innerHTML=chart(s);
+}
+function animate(now){
+ const dt=Math.min(.09,(now-last)/1000),delta=current-target,k=16,decay=Math.exp(-k*dt),speed=velocity+k*delta;
+ last=now;current=target+(delta+speed*dt)*decay;velocity=(velocity-k*speed*dt)*decay;
+ if(motion.matches||(Math.abs(current-target)<.001&&Math.abs(velocity)<.01)){current=target;velocity=0}
+ render();frame=current===target?0:requestAnimationFrame(animate)
+}
+function select(v){
+ if(target!==v)velocity=0;
+ target=v;
+ for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.r===v);
+ if(motion.matches){cancelAnimationFrame(frame);frame=0;current=v;render()}
+ else if(!frame&&current!==v){last=performance.now();frame=requestAnimationFrame(animate)}
+}
+for(const [v,title] of [[0,'No prop'],[22.5,'Half way'],[45,'The roller'],[60,'Too much']]){
+ const b=document.createElement('button');b.textContent=title;b.dataset.r=v;b.onclick=()=>select(v);$('presets').append(b);
+}
+slider.oninput=()=>select(+slider.value);
+slider.onkeydown=e=>{
+ const steps={ArrowLeft:-.1,ArrowDown:-.1,ArrowRight:.1,ArrowUp:.1,PageUp:6,PageDown:-6};
+ if(e.key in steps||e.key==='Home'||e.key==='End'){e.preventDefault();select(e.key==='Home'?0:e.key==='End'?60:Math.max(0,Math.min(60,Math.round((target+steps[e.key])*10)/10)))}
+};
+select(current);render();
+</script><nav class="xfoot" aria-label="Previous and next explorer"><a class="prev" href="box-girder-shear.html"><small>Previous</small><b>What are S* and b in the shear stress formula?</b></a><a class="next" href="load-descent.html"><small>Next</small><b>How much of the slab does a beam carry?</b></a></nav>
+</body></html>
